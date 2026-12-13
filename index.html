@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Umbria Arts — Shop, People, Event Space, Exhibitions</title>
+  <meta name="description" content="Umbria Arts: an evolving space for arts, a shop, people, events and exhibitions.">
+  <!-- Archivo Black stands in for Arial Black on devices without it (iOS, Android, Linux) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Azeret+Mono:wght@400&family=Barlow:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Apply the saved black-and-white palette before first paint -->
+  <script>try { if (localStorage.getItem("umbria-bw") === "on") document.documentElement.classList.add("is-bw"); } catch {}</script>
+  <!-- Missing photos: hide the broken image, keep the title in the tile and mark it MISSING -->
+  <script>
+    addEventListener("error", (e) => {
+      const img = e.target;
+      if (img.tagName !== "IMG" || img.closest(".flicker")) return;
+      img.hidden = true;
+      const tile = img.closest(".media");
+      if (!tile) return;
+      const titles = ".card__title, .detail__title, .exhibition__title, .event__title, figcaption strong, .popup__title";
+      let scope = tile;
+      while (scope && !scope.querySelector(titles)) scope = scope.parentElement?.closest("li, figure, .detail, dialog");
+      tile.dataset.title = scope?.querySelector(titles)?.textContent.trim() ?? "";
+      tile.classList.add("is-missing");
+    }, true);
+  </script>
+  <script src="script.js" defer></script>
+  <script src="ui.js" defer></script>
+</head>
+<body>
+  <main class="frame" id="frame">
+    <h1 class="sr-only">Umbria Arts — Arts, Shop, People, Events, Space, Exhibitions</h1>
+
+    <nav class="sr-only" aria-label="Umbria Arts">
+      <ul id="chain-nav"></ul>
+    </nav>
+
+    <div class="stage">
+      <!-- ===================== UMBRIA (home) ===================== -->
+      <section class="view page page--home" data-page="umbria" aria-labelledby="home-title">
+        <h2 class="sr-only" id="home-title">Home</h2>
+
+        <!-- Photos blink in and out here, filled by ui.js -->
+        <div class="flicker" aria-hidden="true"></div>
+      </section>
+
+      <!-- ===================== ARTS ===================== -->
+      <section class="view page" data-page="arts" aria-labelledby="arts-title">
+        <h2 class="sr-only" id="arts-title">Arts</h2>
+        <header class="page-head">
+          <p class="lede">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.</p>
+        </header>
+
+        <ul class="xgrid">
+          <li class="xgrid__item">
+            <button class="card" type="button" aria-expanded="false">
+              <span class="media media--portrait"><img src="images/sm/wood-relief-3.jpg" alt="" loading="lazy"></span>
+              <span class="card__meta"><span class="card__title">Wave Relief</span></span>
+              <span class="card__sub">Artist Name · Carved wood</span>
+            </button>
+            <template>
+              <div class="detail__gallery">
+                <figure class="media"><img src="images/wood-relief.jpg" srcset="images/sm/wood-relief.jpg 800w, images/wood-relief.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Long carved wooden relief with wave-like ridges"></figure>
+                <figure class="media"><img src="images/sm/wood-relief-2.jpg" alt="Pale wood relief on a white wall"></figure>
+                <figure class="media"><img src="images/sm/wood-relief-4.jpg" alt="Amber wood relief, seen straight on"></figure>
+              </div>
+              <div class="detail__body">
+                <p class="eyebrow">Artist Name</p>
+                <h3 class="detail__title">Wave Relief</h3>
+                <div class="prose">
+                  <p>A series of wall pieces carved from offcuts found in the lumberyard. Each relief follows the grain of its board until the wood starts to look soft, almost poured.</p>
+                  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus.</p>
+                </div>
+                <dl class="specs">
+                  <dt>Medium</dt><dd>Carved reclaimed wood</dd>
+                  <dt>Size</dt><dd>Approx. 24 × 8 in</dd>
+                  <dt>Availability</dt><dd>Ask in the gallery</dd>
+                </dl>
+              </div>
+            </template>
+          </li>
+
+          <li class="xgrid__item">
+            <button class="card" type="button" aria-expanded="false">
+              <span class="media media--portrait"><img src="images/sm/ceramic-checkered.jpg" alt="" loading="lazy"></span>
+              <span class="card__meta"><span class="card__title">Patchwork Vessels</span></span>
+              <span class="card__sub">Artist Name · Glazed ceramic</span>
+            </button>
+            <template>
+              <div class="detail__gallery">
+                <figure class="media"><img src="images/ceramic-checkered.jpg" srcset="images/sm/ceramic-checkered.jpg 800w, images/ceramic-checkered.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Crumpled ceramic vessel painted in checks and florals"></figure>
+                <figure class="media"><img src="images/sm/ceramic-patterned.jpg" alt="Ceramic vessel with orange and blue patterns"></figure>
+                <figure class="media"><img src="images/sm/ceramics-table.jpg" alt="Patterned ceramics on a wooden table"></figure>
+              </div>
+              <div class="detail__body">
+                <p class="eyebrow">Artist Name</p>
+                <h3 class="detail__title">Patchwork Vessels</h3>
+                <div class="prose">
+                  <p>Hand-built vessels, pinched and folded, then painted like a quilt: checks, flowers and drips layered until no two sides match.</p>
+                  <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+                </div>
+                <dl class="specs">
+                  <dt>Medium</dt><dd>Stoneware, underglaze, glaze</dd>
+                  <dt>Size</dt><dd>8–12 in tall</dd>
+                  <dt>Availability</dt><dd>Ask in the gallery</dd>
+                </dl>
+              </div>
+            </template>
+          </li>
+
+          <li class="xgrid__item">
+            <button class="card" type="button" aria-expanded="false">
+              <span class="media media--portrait"><img src="images/sm/candle-sculpture.jpg" alt="" loading="lazy"></span>
+              <span class="card__meta"><span class="card__title">Beeswax Figures</span></span>
+              <span class="card__sub">Artist Name · Beeswax</span>
+            </button>
+            <template>
+              <div class="detail__gallery">
+                <figure class="media"><img src="images/candles-plinth.jpg" srcset="images/sm/candles-plinth.jpg 800w, images/candles-plinth.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Three white stacked beeswax figures on a plinth"></figure>
+                <figure class="media"><img src="images/sm/candle-sculpture.jpg" alt="Close-up of a stacked white beeswax figure"></figure>
+                <figure class="media"><img src="images/sm/candle-fruit.jpg" alt="Purple beeswax candle shaped like stacked fruit"></figure>
+              </div>
+              <div class="detail__body">
+                <p class="eyebrow">Artist Name</p>
+                <h3 class="detail__title">Beeswax Figures</h3>
+                <div class="prose">
+                  <p>Small totems cast in beeswax, stacked like stones on a trail. They work as sculptures, and if you want to, you can light them.</p>
+                  <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+                </div>
+                <dl class="specs">
+                  <dt>Medium</dt><dd>Beeswax, cotton wick</dd>
+                  <dt>Size</dt><dd>5–9 in tall</dd>
+                  <dt>Availability</dt><dd>In the shop</dd>
+                </dl>
+              </div>
+            </template>
+          </li>
+
+          <li class="xgrid__item">
+            <button class="card" type="button" aria-expanded="false">
+              <span class="media media--portrait"><img src="images/sm/painting-trees.jpg" alt="" loading="lazy"></span>
+              <span class="card__meta"><span class="card__title">Night Garden</span></span>
+              <span class="card__sub">Artist Name · Acrylic on panel</span>
+            </button>
+            <template>
+              <div class="detail__gallery detail__gallery--single">
+                <figure class="media"><img src="images/painting-trees.jpg" srcset="images/sm/painting-trees.jpg 800w, images/painting-trees.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Painting of black tree silhouettes over a pink and yellow gradient"></figure>
+              </div>
+              <div class="detail__body">
+                <p class="eyebrow">Artist Name</p>
+                <h3 class="detail__title">Night Garden</h3>
+                <div class="prose">
+                  <p>Black silhouettes of plants against a sunset that never quite ends. The painting hung by the gallery entrance through autumn.</p>
+                  <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                </div>
+                <dl class="specs">
+                  <dt>Medium</dt><dd>Acrylic on panel</dd>
+                  <dt>Size</dt><dd>Approx. 18 × 24 in</dd>
+                  <dt>Availability</dt><dd>Ask in the gallery</dd>
+                </dl>
+              </div>
+            </template>
+          </li>
+
+          <li class="xgrid__item">
+            <button class="card" type="button" aria-expanded="false">
+              <span class="media media--portrait"><img src="images/sm/paper-boulder.jpg" alt="" loading="lazy"></span>
+              <span class="card__meta"><span class="card__title">Boulder</span></span>
+              <span class="card__sub">Artist Name · Paper, wood</span>
+            </button>
+            <template>
+              <div class="detail__gallery">
+                <figure class="media"><img src="images/paper-boulder.jpg" srcset="images/sm/paper-boulder.jpg 800w, images/paper-boulder.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="A huge crumpled black paper boulder resting on a small wooden chair"></figure>
+                <figure class="media"><img src="images/sm/showroom.jpg" alt="The boulder in the showroom, between shelves and clothing racks"></figure>
+              </div>
+              <div class="detail__body">
+                <p class="eyebrow">Artist Name</p>
+                <h3 class="detail__title">Boulder</h3>
+                <div class="prose">
+                  <p>A rock that weighs almost nothing, balanced on a child’s chair. Made from layers of crumpled black paper over a light timber frame.</p>
+                  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec sed odio dui, cras mattis consectetur purus.</p>
+                </div>
+                <dl class="specs">
+                  <dt>Medium</dt><dd>Paper, glue, timber frame</dd>
+                  <dt>Size</dt><dd>Approx. 6 ft tall</dd>
+                  <dt>Shown in</dt><dd>Soft Ground</dd>
+                </dl>
+              </div>
+            </template>
+          </li>
+
+          <li class="xgrid__item">
+            <button class="card" type="button" aria-expanded="false">
+              <span class="media media--portrait"><img src="images/sm/knit-vest.jpg" alt="" loading="lazy"></span>
+              <span class="card__meta"><span class="card__title">Argyle</span></span>
+              <span class="card__sub">Artist Name · Knitwear</span>
+            </button>
+            <template>
+              <div class="detail__gallery">
+                <figure class="media"><img src="images/knit-vest.jpg" srcset="images/sm/knit-vest.jpg 800w, images/knit-vest.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Hand-knit argyle vest hanging in warm orange light"></figure>
+                <figure class="media"><img src="images/sm/heart-light.jpg" alt="A heart-shaped glow through fabric"></figure>
+              </div>
+              <div class="detail__body">
+                <p class="eyebrow">Artist Name</p>
+                <h3 class="detail__title">Argyle</h3>
+                <div class="prose">
+                  <p>Hand-knit garments shown like paintings, lit from behind so the stitches glow. Every piece is one of a kind.</p>
+                  <p>Nullam quis risus eget urna mollis ornare vel eu leo. Maecenas faucibus mollis interdum.</p>
+                </div>
+                <dl class="specs">
+                  <dt>Medium</dt><dd>Hand-knit wool</dd>
+                  <dt>Availability</dt><dd>Ask in the gallery</dd>
+                </dl>
+              </div>
+            </template>
+          </li>
+
+          <li class="xgrid__item">
+            <button class="card" type="button" aria-expanded="false">
+              <span class="media media--portrait"><img src="images/sm/crt-orange.jpg" alt="" loading="lazy"></span>
+              <span class="card__meta"><span class="card__title">Signal</span></span>
+              <span class="card__sub">Artist Name · Video installation</span>
+            </button>
+            <template>
+              <div class="detail__gallery">
+                <figure class="media"><img src="images/crt-orange.jpg" srcset="images/sm/crt-orange.jpg 800w, images/crt-orange.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Small CRT monitor showing a glowing figure"></figure>
+                <figure class="media"><img src="images/sm/crt-green.jpg" alt="Green CRT monitor surrounded by cables"></figure>
+                <figure class="media"><img src="images/sm/screen-grid.jpg" alt="A grid of nine small screens in the dark"></figure>
+              </div>
+              <div class="detail__body">
+                <p class="eyebrow">Artist Name</p>
+                <h3 class="detail__title">Signal</h3>
+                <div class="prose">
+                  <p>Old televisions, rewired and looped. The images are slow and grainy, and they hum in the dark like an animal sleeping.</p>
+                  <p>Vestibulum id ligula porta felis euismod semper. Cum sociis natoque penatibus et magnis dis parturient montes.</p>
+                </div>
+                <dl class="specs">
+                  <dt>Medium</dt><dd>CRT monitors, video, cables</dd>
+                  <dt>Shown in</dt><dd>Static Bloom</dd>
+                </dl>
+              </div>
+            </template>
+          </li>
+
+          <li class="xgrid__item">
+            <button class="card" type="button" aria-expanded="false">
+              <span class="media media--portrait"><img src="images/sm/projectors.jpg" alt="" loading="lazy"></span>
+              <span class="card__meta"><span class="card__title">Prism Rig</span></span>
+              <span class="card__sub">Artist Name · Light installation</span>
+            </button>
+            <template>
+              <div class="detail__gallery">
+                <figure class="media"><img src="images/projectors.jpg" srcset="images/sm/projectors.jpg 800w, images/projectors.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="A tangle of small projectors throwing beams through haze"></figure>
+                <figure class="media"><img src="images/sm/projector-pink.jpg" alt="Projector rig in pink light"></figure>
+                <figure class="media"><img src="images/sm/projector-red.jpg" alt="Red beam cutting through the dark"></figure>
+              </div>
+              <div class="detail__body">
+                <p class="eyebrow">Artist Name</p>
+                <h3 class="detail__title">Prism Rig</h3>
+                <div class="prose">
+                  <p>A cluster of salvaged projectors on one stand, each throwing a different colour through haze and plastic film.</p>
+                  <p>Aenean lacinia bibendum nulla sed consectetur. Praesent commodo cursus magna, vel scelerisque nisl.</p>
+                </div>
+                <dl class="specs">
+                  <dt>Medium</dt><dd>Projectors, film, haze</dd>
+                  <dt>Shown in</dt><dd>Static Bloom</dd>
+                </dl>
+              </div>
+            </template>
+          </li>
+
+          <li class="xgrid__item">
+            <button class="card" type="button" aria-expanded="false">
+              <span class="media media--portrait"><img src="images/sm/up-south-1.jpg" alt="" loading="lazy"></span>
+              <span class="card__meta"><span class="card__title">Up South</span></span>
+              <span class="card__sub">Artist Name · Painted film</span>
+            </button>
+            <template>
+              <div class="detail__gallery">
+                <figure class="media"><img src="images/up-south-1.jpg" srcset="images/sm/up-south-1.jpg 800w, images/up-south-1.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Green translucent film painted with white swirls, hung outdoors"></figure>
+                <figure class="media"><img src="images/sm/up-south-2.jpg" alt="Close-up of layered painted film in green and purple"></figure>
+              </div>
+              <div class="detail__body">
+                <p class="eyebrow">Artist Name</p>
+                <h3 class="detail__title">Up South</h3>
+                <div class="prose">
+                  <p>Painted plastic sheets strung between the trees of the mini forest, changing colour as the sun moved through them.</p>
+                  <p>Etiam porta sem malesuada magna mollis euismod. Sed posuere consectetur est at lobortis.</p>
+                </div>
+                <dl class="specs">
+                  <dt>Medium</dt><dd>Paint on plastic film</dd>
+                  <dt>Shown in</dt><dd>Between Trees</dd>
+                </dl>
+              </div>
+            </template>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ===================== PEOPLE ===================== -->
+      <section class="view page" data-page="people" aria-labelledby="people-title">
+        <h2 class="sr-only" id="people-title">People</h2>
+
+        <ul class="people-grid">
+          <li class="media"><img src="images/sm/portrait-helmet.jpg" srcset="images/sm/portrait-helmet.jpg 800w, images/portrait-helmet.jpg 1600w" sizes="(max-width: 700px) 100vw, 33vw" alt="Smiling person in a gold helmet and a rainbow knit vest" loading="lazy"></li>
+          <li class="media"><img src="images/sm/reading-room.jpg" srcset="images/sm/reading-room.jpg 800w, images/reading-room.jpg 1600w" sizes="(max-width: 700px) 100vw, 33vw" alt="Person in sunglasses sitting on a bench in front of a bookshelf" loading="lazy"></li>
+          <li class="media"><img src="images/sm/portrait-pair.jpg" srcset="images/sm/portrait-pair.jpg 800w, images/portrait-pair.jpg 1600w" sizes="(max-width: 700px) 100vw, 33vw" alt="Two musicians looking down at their equipment at dusk" loading="lazy"></li>
+          <li class="media"><img src="images/sm/portrait-garden.jpg" srcset="images/sm/portrait-garden.jpg 800w, images/portrait-garden.jpg 1600w" sizes="(max-width: 700px) 100vw, 33vw" alt="Person sitting on a wooden beam in the garden" loading="lazy"></li>
+          <li class="media"><img src="images/sm/zine-reader.jpg" srcset="images/sm/zine-reader.jpg 800w, images/zine-reader.jpg 1600w" sizes="(max-width: 700px) 100vw, 33vw" alt="Person in a cap reading a zine in the studio" loading="lazy"></li>
+          <li class="media"><img src="images/sm/dj-lamp.jpg" srcset="images/sm/dj-lamp.jpg 800w, images/dj-lamp.jpg 1600w" sizes="(max-width: 700px) 100vw, 33vw" alt="DJ at the decks under a red lamp" loading="lazy"></li>
+          <li class="media"><img src="images/sm/garden-group.jpg" srcset="images/sm/garden-group.jpg 800w, images/garden-group.jpg 1600w" sizes="(max-width: 700px) 100vw, 33vw" alt="Friends talking in the garden" loading="lazy"></li>
+          <li class="media"><img src="images/sm/dancing-day.jpg" srcset="images/sm/dancing-day.jpg 800w, images/dancing-day.jpg 1600w" sizes="(max-width: 700px) 100vw, 33vw" alt="People dancing in the warehouse" loading="lazy"></li>
+          <li class="media"><img src="images/sm/bench-talk.jpg" srcset="images/sm/bench-talk.jpg 800w, images/bench-talk.jpg 1600w" sizes="(max-width: 700px) 100vw, 33vw" alt="Two people talking on chairs by the lumber" loading="lazy"></li>
+          <li class="media"><img src="images/sm/forest-gathering.jpg" srcset="images/sm/forest-gathering.jpg 800w, images/forest-gathering.jpg 1600w" sizes="(max-width: 700px) 100vw, 33vw" alt="Crowd around the fire pit in early spring" loading="lazy"></li>
+          <li class="media"><img src="images/sm/live-electronics.jpg" srcset="images/sm/live-electronics.jpg 800w, images/live-electronics.jpg 1600w" sizes="(max-width: 700px) 100vw, 33vw" alt="Two performers bent over a mixing desk" loading="lazy"></li>
+          <li class="media"><img src="images/sm/studio-cat.jpg" srcset="images/sm/studio-cat.jpg 800w, images/studio-cat.jpg 1600w" sizes="(max-width: 700px) 100vw, 33vw" alt="Tabby cat resting on a cushion in the studio" loading="lazy"></li>
+        </ul>
+      </section>
+
+      <!-- ===================== EXHIBITIONS ===================== -->
+      <section class="view page" data-page="exhibitions" aria-labelledby="exhibitions-title">
+        <h2 class="sr-only" id="exhibitions-title">Exhibitions</h2>
+
+        <ol class="exhibitions">
+          <li class="exhibition">
+            <button class="exhibition__head" type="button" data-toggle aria-expanded="false" aria-controls="ex-paper-weight">
+              <span class="media media--landscape exhibition__thumb"><img src="images/sm/paper-boulder.jpg" alt="" loading="lazy"></span>
+              <span class="exhibition__text">
+                <span class="exhibition__status is-live">On view</span>
+                <span class="exhibition__title">Exhibition example 1</span>
+                <span class="exhibition__artists">Artist Name · Dec 5, 2026 – Feb 21, 2027</span>
+              </span>
+<span class="plus" aria-hidden="true"></span>
+            </button>
+            <div class="expander" id="ex-paper-weight">
+              <div class="expander__inner">
+                <div class="exhibition__body">
+                  <div class="detail__gallery">
+                    <figure class="media"><img src="images/showroom.jpg" srcset="images/sm/showroom.jpg 800w, images/showroom.jpg 1600w" sizes="(max-width: 800px) 100vw, 45vw" alt="The paper boulder installed in the showroom" loading="lazy"></figure>
+                    <figure class="media"><img src="images/sm/paper-boulder.jpg" alt="Black paper boulder on a wooden chair" loading="lazy"></figure>
+                    <figure class="media"><img src="images/sm/forest-cylinders.jpg" alt="Two white paper columns standing in the forest" loading="lazy"></figure>
+                  </div>
+                  <div class="detail__body">
+                    <dl class="specs">
+                      <dt>Artists</dt><dd>Artist Name, Artist Name</dd>
+                      <dt>Curated by</dt><dd>Name Surname</dd>
+                      <dt>Where</dt><dd>Gallery &amp; forest</dd>
+                      <dt>Hours</dt><dd>Thu–Sun, 12–6 pm</dd>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="exhibition">
+            <button class="exhibition__head" type="button" data-toggle aria-expanded="false" aria-controls="ex-signal-noise">
+              <span class="media media--landscape exhibition__thumb"><img src="images/sm/crt-green.jpg" alt="" loading="lazy"></span>
+              <span class="exhibition__text">
+                <span class="exhibition__status">Past</span>
+                <span class="exhibition__title">Exhibition example 2</span>
+                <span class="exhibition__artists">Artist Name · Jun 13 – Jun 14, 2026</span>
+              </span>
+<span class="plus" aria-hidden="true"></span>
+            </button>
+            <div class="expander" id="ex-signal-noise">
+              <div class="expander__inner">
+                <div class="exhibition__body">
+                  <div class="detail__gallery">
+                    <figure class="media"><img src="images/crt-red.jpg" srcset="images/sm/crt-red.jpg 800w, images/crt-red.jpg 1600w" sizes="(max-width: 800px) 100vw, 45vw" alt="CRT monitor glowing yellow beside red lights" loading="lazy"></figure>
+                    <figure class="media"><img src="images/sm/screen-grid.jpg" alt="Grid of small screens in the dark" loading="lazy"></figure>
+                    <figure class="media"><img src="images/sm/projector-pink.jpg" alt="Projector rig in pink haze" loading="lazy"></figure>
+                  </div>
+                  <div class="detail__body">
+                    <dl class="specs">
+                      <dt>Artists</dt><dd>Artist Name, Artist Name, Artist Name</dd>
+                      <dt>Where</dt><dd>Warehouse</dd>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="exhibition">
+            <button class="exhibition__head" type="button" data-toggle aria-expanded="false" aria-controls="ex-up-south">
+              <span class="media media--landscape exhibition__thumb"><img src="images/sm/up-south-2.jpg" alt="" loading="lazy"></span>
+              <span class="exhibition__text">
+                <span class="exhibition__status">Past</span>
+                <span class="exhibition__title">Exhibition example 3</span>
+                <span class="exhibition__artists">Artist Name · Jun 20, 2026</span>
+              </span>
+<span class="plus" aria-hidden="true"></span>
+            </button>
+            <div class="expander" id="ex-up-south">
+              <div class="expander__inner">
+                <div class="exhibition__body">
+                  <div class="detail__gallery">
+                    <figure class="media"><img src="images/up-south-1.jpg" srcset="images/sm/up-south-1.jpg 800w, images/up-south-1.jpg 1600w" sizes="(max-width: 800px) 100vw, 45vw" alt="Painted film hanging between trees" loading="lazy"></figure>
+                    <figure class="media"><img src="images/sm/fabric-structure.jpg" alt="Black fabric structure stretched over a frame in the yard" loading="lazy"></figure>
+                    <figure class="media"><img src="images/sm/fabric-garden.jpg" alt="Visitors resting under black fabric in the garden" loading="lazy"></figure>
+                  </div>
+                  <div class="detail__body">
+                    <dl class="specs">
+                      <dt>Artist</dt><dd>Artist Name</dd>
+                      <dt>Where</dt><dd>Forest &amp; yard</dd>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="exhibition">
+            <button class="exhibition__head" type="button" data-toggle aria-expanded="false" aria-controls="ex-red-room">
+              <span class="media media--landscape exhibition__thumb"><img src="images/sm/warehouse-red.jpg" alt="" loading="lazy"></span>
+              <span class="exhibition__text">
+                <span class="exhibition__status">Past</span>
+                <span class="exhibition__title">Exhibition example 4</span>
+                <span class="exhibition__artists">Artist Name · Mar 22, 2026</span>
+              </span>
+<span class="plus" aria-hidden="true"></span>
+            </button>
+            <div class="expander" id="ex-red-room">
+              <div class="expander__inner">
+                <div class="exhibition__body">
+                  <div class="detail__gallery">
+                    <figure class="media"><img src="images/red-corridor.jpg" srcset="images/sm/red-corridor.jpg 800w, images/red-corridor.jpg 1600w" sizes="(max-width: 800px) 100vw, 45vw" alt="Two people in a red-lit corridor between lumber" loading="lazy"></figure>
+                    <figure class="media"><img src="images/sm/turntable.jpg" alt="Turntable glowing red" loading="lazy"></figure>
+                    <figure class="media"><img src="images/sm/red-booth.jpg" alt="DJ booth under red strip lights" loading="lazy"></figure>
+                  </div>
+                  <div class="detail__body">
+                    <dl class="specs">
+                      <dt>Artists</dt><dd>Artist Name, Artist Name</dd>
+                      <dt>Where</dt><dd>Lumber shed</dd>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="exhibition">
+            <button class="exhibition__head" type="button" data-toggle aria-expanded="false" aria-controls="ex-wave-forms">
+              <span class="media media--landscape exhibition__thumb"><img src="images/sm/wood-relief.jpg" alt="" loading="lazy"></span>
+              <span class="exhibition__text">
+                <span class="exhibition__status">Past</span>
+                <span class="exhibition__title">Exhibition example 5</span>
+                <span class="exhibition__artists">Artist Name · Oct 5 – Nov 30, 2025</span>
+              </span>
+<span class="plus" aria-hidden="true"></span>
+            </button>
+            <div class="expander" id="ex-wave-forms">
+              <div class="expander__inner">
+                <div class="exhibition__body">
+                  <div class="detail__gallery">
+                    <figure class="media"><img src="images/gallery-bench.jpg" srcset="images/sm/gallery-bench.jpg 800w, images/gallery-bench.jpg 1600w" sizes="(max-width: 800px) 100vw, 45vw" alt="Gallery wall with small sculptures above a long wooden bench" loading="lazy"></figure>
+                    <figure class="media"><img src="images/sm/wood-relief-2.jpg" alt="Carved wood relief" loading="lazy"></figure>
+                    <figure class="media"><img src="images/sm/ceramics-table.jpg" alt="Patterned ceramics on a table" loading="lazy"></figure>
+                  </div>
+                  <div class="detail__body">
+                    <dl class="specs">
+                      <dt>Artists</dt><dd>Artist Name, Artist Name, Artist Name</dd>
+                      <dt>Where</dt><dd>Gallery</dd>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ===================== SPACE ===================== -->
+      <section class="view page" data-page="space" aria-labelledby="space-title">
+        <h2 class="sr-only" id="space-title">Space</h2>
+
+        <div class="space-intro">
+          <figure class="media media--landscape">
+            <img src="images/dancing-bw.jpg" srcset="images/sm/dancing-bw.jpg 800w, images/dancing-bw.jpg 1600w" sizes="(max-width: 800px) 100vw, 60vw" alt="Black and white photo of guests dancing at a party in the gallery">
+          </figure>
+          <aside class="info-card">
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=5100+Umbria+Street+Philadelphia+PA+19128" target="_blank" rel="noopener">5100 Umbria Street,<br>Philadelphia, Pennsylvania<br>19128</a>
+            <p class="info-card__stats"><span>95 people</span><span>3,000 sqft</span></p>
+            <p class="info-card__note">Indoor gallery, industrial canopy and a 3,000 sqft mini forest. 1 hr minimum booking.</p>
+          </aside>
+        </div>
+
+        <p class="lede space-lede">A contemporary gallery inside Philadelphia’s only reclaimed wood lumberyard, with room to gather indoors and out.</p>
+
+        <div class="columns prose">
+          <div>
+            <p>Umbria Arts is a contemporary art gallery and design showroom located within Philadelphia’s only reclaimed wood lumberyard. The 3,000-square-foot space was custom built with open, flexible areas that can be adapted for a wide range of events.</p>
+            <p>Original lumberyard beams surround the exterior of the space, creating a distinctive industrial backdrop and memorable setting for gatherings, dinners, performances, celebrations, photo shoots, and more.</p>
+          </div>
+          <div>
+            <p>Just outside the gallery is a large industrial canopy and a 3,000-square-foot mini forest, offering a unique outdoor extension of the space.</p>
+            <p>Whether you’re planning an intimate gathering or a larger event, Umbria offers a flexible and distinctly Philadelphia setting unlike any other.</p>
+          </div>
+        </div>
+
+        <ul class="trio">
+          <li>
+            <figure>
+              <span class="media media--portrait"><img src="images/sm/gallery-wide.jpg" alt="Gallery with white walls, small sculptures and a long bench" loading="lazy"></span>
+              <figcaption><strong>The gallery</strong></figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <span class="media media--portrait"><img src="images/sm/lumberyard-night.jpg" alt="The industrial metal canopy at night" loading="lazy"></span>
+              <figcaption><strong>Canopy</strong></figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <span class="media media--portrait"><img src="images/sm/forest-firepit.jpg" alt="People in chairs in the mini forest" loading="lazy"></span>
+              <figcaption><strong>The forest</strong></figcaption>
+            </figure>
+          </li>
+        </ul>
+
+        <div class="columns details">
+          <div>
+            <h3 class="eyebrow">General rules</h3>
+            <ul class="dot-list">
+              <li>No smoking (except in smoking area)</li>
+              <li>No entry to blocked off areas</li>
+              <li>Outside catering allowed</li>
+              <li>Firewood included</li>
+              <li>Tables and chairs can be included</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="eyebrow">Parking options</h3>
+            <p>Free onsite parking, free street parking</p>
+            <h4>Parking description</h4>
+            <p>There are 15–20 parking spaces on site. Plenty of free street parking as well.</p>
+          </div>
+        </div>
+
+        <figure class="media media--wide">
+          <img src="images/lighting.jpg" srcset="images/sm/lighting.jpg 800w, images/lighting.jpg 1600w" sizes="(max-width: 800px) 100vw, 80vw" alt="A technician adjusting a stage light in the gallery, lit pink" loading="lazy">
+        </figure>
+        <figure class="media media--landscape">
+          <img src="images/candles-plinth.jpg" srcset="images/sm/candles-plinth.jpg 800w, images/candles-plinth.jpg 1600w" sizes="(max-width: 800px) 100vw, 80vw" alt="Three white stacked sculptures on a plinth" loading="lazy">
+        </figure>
+
+        <section class="book" aria-labelledby="book-title">
+          <div class="book__head">
+            <h3 class="book__title" id="book-title">Book the space</h3>
+            <p class="book__text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+            <button class="btn btn--dark" type="button" data-toggle aria-expanded="false" aria-controls="booking">Start a booking inquiry <span class="plus" aria-hidden="true"></span></button>
+          </div>
+          <div class="expander" id="booking">
+            <div class="expander__inner">
+              <!-- Set action="" to your form service URL to receive booking inquiries -->
+              <form class="form" data-form="booking" action="" method="post" novalidate data-success="Thanks! We’ll check the calendar and get back to you within two working days.">
+                <div class="form__row">
+                  <div class="field">
+                    <label for="booking-name">Name</label>
+                    <input id="booking-name" name="name" type="text" autocomplete="name" required>
+                    <p class="field__error"></p>
+                  </div>
+                  <div class="field">
+                    <label for="booking-email">Email</label>
+                    <input id="booking-email" name="email" type="email" autocomplete="email" required>
+                    <p class="field__error"></p>
+                  </div>
+                </div>
+                <div class="form__row">
+                  <div class="field">
+                    <label for="booking-date">Preferred date</label>
+                    <input id="booking-date" name="date" type="date" required>
+                    <p class="field__error"></p>
+                  </div>
+                  <div class="field field--range">
+                    <label for="booking-guests">Guests <output class="range-value" for="booking-guests">40</output></label>
+                    <input id="booking-guests" name="guests" type="range" min="1" max="95" step="1" value="40">
+                    <p class="field__error"></p>
+                  </div>
+                </div>
+                <div class="field field--select">
+                  <label for="booking-type">Type of event</label>
+                  <select id="booking-type" name="type">
+                    <option>Gathering or party</option>
+                    <option>Dinner</option>
+                    <option>Performance</option>
+                    <option>Photo or film shoot</option>
+                    <option>Workshop</option>
+                    <option>Something else</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="booking-message">Anything else?</label>
+                  <textarea id="booking-message" name="message" rows="3"></textarea>
+                </div>
+                <div class="form__actions">
+                  <button class="btn btn--dark" type="submit">Send inquiry</button>
+                  <p class="form__status" role="status"></p>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ===================== SHOP ===================== -->
+      <section class="view page" data-page="shop" aria-labelledby="shop-title">
+        <h2 class="sr-only" id="shop-title">Shop</h2>
+
+        <div class="shop-intro">
+          <figure class="media media--banner">
+            <img src="images/showroom.jpg" srcset="images/sm/showroom.jpg 800w, images/showroom.jpg 1600w" sizes="(max-width: 800px) 100vw, 80vw" alt="The showroom with shelves of objects, a white plinth and clothing racks" loading="lazy">
+          </figure>
+          <p class="lede">The shop lives inside the gallery: small-batch objects for body, room and mind, from makers we know.</p>
+        </div>
+
+        <div class="shop">
+          <aside class="shop__side">
+            <div class="shop__group" role="group" aria-label="Category">
+              <span class="shop__label">Category</span>
+              <button class="toggle" type="button" data-filter="body" aria-pressed="false">Body</button>
+              <button class="toggle" type="button" data-filter="room" aria-pressed="false">Room</button>
+              <button class="toggle" type="button" data-filter="mind" aria-pressed="false">Mind</button>
+            </div>
+            <div class="shop__group" role="group" aria-label="Sort by">
+              <span class="shop__label">Sort by</span>
+              <button class="toggle" type="button" data-sort="desc" aria-pressed="false">Price: high to low</button>
+              <button class="toggle" type="button" data-sort="asc" aria-pressed="false">Price: low to high</button>
+            </div>
+            <figure class="media media--tall">
+              <img src="images/sm/forest-cylinders.jpg" alt="Two white paper columns standing in the forest" loading="lazy">
+            </figure>
+          </aside>
+
+          <div class="shop__main">
+            <div class="shop__bar">
+              <button class="cart" type="button" data-toggle aria-expanded="false" aria-controls="cart-panel">Cart <span class="cart__count">0</span><span class="sr-only"> items</span></button>
+            </div>
+            <div class="expander" id="cart-panel">
+              <div class="expander__inner">
+                <div class="cart-panel">
+                  <p class="cart-panel__empty">Your cart is empty. Select a product to see details and add it.</p>
+                  <div class="cart-panel__full" hidden>
+                    <ul class="cart-panel__list"></ul>
+                    <p class="cart-panel__sum"><span>Subtotal</span><span class="cart-panel__total">$0</span></p>
+                    <button class="btn" type="button" data-checkout>Checkout</button>
+                    <p class="cart-panel__note" hidden>Online checkout is coming soon. For now, items can be paid for and collected in the gallery, Thu–Sun, 12–6 pm.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <ul class="xgrid products">
+              <li class="xgrid__item" data-category="room" data-price="40">
+                <button class="card" type="button" aria-expanded="false">
+                  <span class="media media--portrait"><img src="images/sm/candle-sculpture.jpg" alt="" loading="lazy"></span>
+                  <span class="card__meta"><span class="card__title">Sculpture Beeswax Candle</span><span class="card__aside">$40</span></span>
+                </button>
+                <template>
+                  <div class="detail__gallery">
+                    <figure class="media"><img src="images/candle-sculpture.jpg" srcset="images/sm/candle-sculpture.jpg 800w, images/candle-sculpture.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Stacked white beeswax candle"></figure>
+                    <figure class="media"><img src="images/sm/candles-plinth.jpg" alt="Three sculpture candles on a plinth"></figure>
+                  </div>
+                  <div class="detail__body">
+                    <p class="eyebrow">Room</p>
+                    <h3 class="detail__title">Sculpture Beeswax Candle</h3>
+                    <p class="detail__price">$40</p>
+                    <div class="prose"><p>Stacked, hand-poured beeswax that burns slowly and smells faintly of honey. Each one comes out a little different.</p></div>
+                    <dl class="specs">
+                      <dt>Material</dt><dd>Beeswax, cotton wick</dd>
+                      <dt>Size</dt><dd>Approx. 7 in tall</dd>
+                      <dt>Burn time</dt><dd>About 20 hours</dd>
+                    </dl>
+                    <button class="btn" type="button" data-add="Sculpture Beeswax Candle" data-price="40">Add to cart</button>
+                  </div>
+                </template>
+              </li>
+              <li class="xgrid__item" data-category="room" data-price="40">
+                <button class="card" type="button" aria-expanded="false">
+                  <span class="media media--portrait"><img src="images/sm/candle-fruit.jpg" alt="" loading="lazy"></span>
+                  <span class="card__meta"><span class="card__title">Fruit Beeswax Candle</span><span class="card__aside">$40</span></span>
+                </button>
+                <template>
+                  <div class="detail__gallery detail__gallery--single">
+                    <figure class="media"><img src="images/candle-fruit.jpg" srcset="images/sm/candle-fruit.jpg 800w, images/candle-fruit.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Purple beeswax candle shaped like stacked fruit"></figure>
+                  </div>
+                  <div class="detail__body">
+                    <p class="eyebrow">Room</p>
+                    <h3 class="detail__title">Fruit Beeswax Candle</h3>
+                    <p class="detail__price">$40</p>
+                    <div class="prose"><p>A small still life you can light, cast from real fruit in tinted beeswax.</p></div>
+                    <dl class="specs">
+                      <dt>Material</dt><dd>Beeswax, cotton wick</dd>
+                      <dt>Size</dt><dd>Approx. 4 in tall</dd>
+                      <dt>Burn time</dt><dd>About 12 hours</dd>
+                    </dl>
+                    <button class="btn" type="button" data-add="Fruit Beeswax Candle" data-price="40">Add to cart</button>
+                  </div>
+                </template>
+              </li>
+              <li class="xgrid__item" data-category="body" data-price="40">
+                <button class="card" type="button" aria-expanded="false">
+                  <span class="media media--portrait media--type" aria-hidden="true"><span>Pumice Soap</span></span>
+                  <span class="card__meta"><span class="card__title">Life Research Lab Pumice Soap</span><span class="card__aside">$40</span></span>
+                </button>
+                <template>
+                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Pumice Soap</span></div></div>
+                  <div class="detail__body">
+                    <p class="eyebrow">Body · Life Research Lab</p>
+                    <h3 class="detail__title">Pumice Soap</h3>
+                    <p class="detail__price">$40</p>
+                    <div class="prose"><p>A scrubbing bar with fine volcanic pumice. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
+                    <dl class="specs">
+                      <dt>Weight</dt><dd>Approx. 5 oz</dd>
+                      <dt>Made in</dt><dd>USA</dd>
+                    </dl>
+                    <button class="btn" type="button" data-add="Life Research Lab Pumice Soap" data-price="40">Add to cart</button>
+                  </div>
+                </template>
+              </li>
+              <li class="xgrid__item" data-category="mind" data-price="10">
+                <button class="card" type="button" aria-expanded="false">
+                  <span class="media media--portrait media--type" aria-hidden="true"><span>High &amp; Lonely</span></span>
+                  <span class="card__meta"><span class="card__title">High &amp; Lonely</span><span class="card__aside">$10</span></span>
+                </button>
+                <template>
+                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>High &amp; Lonely</span></div></div>
+                  <div class="detail__body">
+                    <p class="eyebrow">Mind</p>
+                    <h3 class="detail__title">High &amp; Lonely</h3>
+                    <p class="detail__price">$10</p>
+                    <div class="prose"><p>Hand-rolled incense. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
+                    <dl class="specs">
+                      <dt>Contents</dt><dd>20 sticks</dd>
+                    </dl>
+                    <button class="btn" type="button" data-add="High &amp; Lonely" data-price="10">Add to cart</button>
+                  </div>
+                </template>
+              </li>
+              <li class="xgrid__item" data-category="body" data-price="12">
+                <button class="card" type="button" aria-expanded="false">
+                  <span class="media media--portrait media--type" aria-hidden="true"><span>Yay for Earth</span></span>
+                  <span class="card__meta"><span class="card__title">Yay for Earth</span><span class="card__aside">$12</span></span>
+                </button>
+                <template>
+                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Yay for Earth</span></div></div>
+                  <div class="detail__body">
+                    <p class="eyebrow">Body</p>
+                    <h3 class="detail__title">Yay for Earth</h3>
+                    <p class="detail__price">$12</p>
+                    <div class="prose"><p>Plant-based skincare. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
+                    <dl class="specs">
+                      <dt>Size</dt><dd>1 fl oz</dd>
+                    </dl>
+                    <button class="btn" type="button" data-add="Yay for Earth" data-price="12">Add to cart</button>
+                  </div>
+                </template>
+              </li>
+              <li class="xgrid__item" data-category="body" data-price="16">
+                <button class="card" type="button" aria-expanded="false">
+                  <span class="media media--portrait media--type" aria-hidden="true"><span>Socks</span></span>
+                  <span class="card__meta"><span class="card__title">Le Bon Shoppe Socks</span><span class="card__aside">$16</span></span>
+                </button>
+                <template>
+                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Socks</span></div></div>
+                  <div class="detail__body">
+                    <p class="eyebrow">Body · Le Bon Shoppe</p>
+                    <h3 class="detail__title">Socks</h3>
+                    <p class="detail__price">$16</p>
+                    <div class="prose"><p>Soft cotton-blend socks. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
+                    <dl class="specs">
+                      <dt>Size</dt><dd>One size</dd>
+                    </dl>
+                    <button class="btn" type="button" data-add="Le Bon Shoppe Socks" data-price="16">Add to cart</button>
+                  </div>
+                </template>
+              </li>
+              <li class="xgrid__item" data-category="room" data-price="24">
+                <button class="card" type="button" aria-expanded="false">
+                  <span class="media media--portrait media--type" aria-hidden="true"><span>Bar Blade</span></span>
+                  <span class="card__meta"><span class="card__title">Manual Black Bar Blade</span><span class="card__aside">$24</span></span>
+                </button>
+                <template>
+                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Bar Blade</span></div></div>
+                  <div class="detail__body">
+                    <p class="eyebrow">Room · Manual</p>
+                    <h3 class="detail__title">Black Bar Blade</h3>
+                    <p class="detail__price">$24</p>
+                    <div class="prose"><p>A solid steel bottle opener. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
+                    <button class="btn" type="button" data-add="Manual Black Bar Blade" data-price="24">Add to cart</button>
+                  </div>
+                </template>
+              </li>
+              <li class="xgrid__item" data-category="room" data-price="24">
+                <button class="card" type="button" aria-expanded="false">
+                  <span class="media media--portrait media--type" aria-hidden="true"><span>Xaquixe Glass</span></span>
+                  <span class="card__meta"><span class="card__title">Xaquixe Glass</span><span class="card__aside">$24</span></span>
+                </button>
+                <template>
+                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Xaquixe Glass</span></div></div>
+                  <div class="detail__body">
+                    <p class="eyebrow">Room · Xaquixe</p>
+                    <h3 class="detail__title">Xaquixe Glass</h3>
+                    <p class="detail__price">$24</p>
+                    <div class="prose"><p>A hand-blown glass tumbler. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
+                    <button class="btn" type="button" data-add="Xaquixe Glass" data-price="24">Add to cart</button>
+                  </div>
+                </template>
+              </li>
+              <li class="xgrid__item" data-category="mind" data-price="44">
+                <button class="card" type="button" aria-expanded="false">
+                  <span class="media media--portrait media--type" aria-hidden="true"><span>Oima</span></span>
+                  <span class="card__meta"><span class="card__title">Oima Notebook</span><span class="card__aside">$44</span></span>
+                </button>
+                <template>
+                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Oima</span></div></div>
+                  <div class="detail__body">
+                    <p class="eyebrow">Mind · Oima</p>
+                    <h3 class="detail__title">Notebook</h3>
+                    <p class="detail__price">$44</p>
+                    <div class="prose"><p>A cloth-bound notebook. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
+                    <button class="btn" type="button" data-add="Oima Notebook" data-price="44">Add to cart</button>
+                  </div>
+                </template>
+              </li>
+              <li class="xgrid__item" data-category="mind" data-price="10">
+                <button class="card" type="button" aria-expanded="false">
+                  <span class="media media--portrait media--type" aria-hidden="true"><span>Foxy’s Funk</span></span>
+                  <span class="card__meta"><span class="card__title">Foxy’s Funk</span><span class="card__aside">$10</span></span>
+                </button>
+                <template>
+                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Foxy’s Funk</span></div></div>
+                  <div class="detail__body">
+                    <p class="eyebrow">Mind</p>
+                    <h3 class="detail__title">Foxy’s Funk</h3>
+                    <p class="detail__price">$10</p>
+                    <div class="prose"><p>Incense with its own holder. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
+                    <button class="btn" type="button" data-add="Foxy’s Funk" data-price="10">Add to cart</button>
+                  </div>
+                </template>
+              </li>
+              <li class="xgrid__item" data-category="room" data-price="56">
+                <button class="card" type="button" aria-expanded="false">
+                  <span class="media media--portrait media--type" aria-hidden="true"><span>Glass Jug</span></span>
+                  <span class="card__meta"><span class="card__title">Xaquixe Glass Jug</span><span class="card__aside">$56</span></span>
+                </button>
+                <template>
+                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Glass Jug</span></div></div>
+                  <div class="detail__body">
+                    <p class="eyebrow">Room · Xaquixe</p>
+                    <h3 class="detail__title">Glass Jug</h3>
+                    <p class="detail__price">$56</p>
+                    <div class="prose"><p>A hand-blown glass pitcher. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
+                    <button class="btn" type="button" data-add="Xaquixe Glass Jug" data-price="56">Add to cart</button>
+                  </div>
+                </template>
+              </li>
+              <li class="xgrid__item" data-category="room" data-price="80">
+                <button class="card" type="button" aria-expanded="false">
+                  <span class="media media--portrait media--type" aria-hidden="true"><span>Sconce</span></span>
+                  <span class="card__meta"><span class="card__title">Vintage Candle Sconce</span><span class="card__aside">$80</span></span>
+                </button>
+                <template>
+                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Sconce</span></div></div>
+                  <div class="detail__body">
+                    <p class="eyebrow">Room · Vintage</p>
+                    <h3 class="detail__title">Candle Sconce</h3>
+                    <p class="detail__price">$80</p>
+                    <div class="prose"><p>A one-of-a-kind wall sconce. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
+                    <button class="btn" type="button" data-add="Vintage Candle Sconce" data-price="80">Add to cart</button>
+                  </div>
+                </template>
+              </li>
+              <li class="xgrid__item" data-category="room" data-price="56">
+                <button class="card" type="button" aria-expanded="false">
+                  <span class="media media--portrait media--type" aria-hidden="true"><span>Spoons</span></span>
+                  <span class="card__meta"><span class="card__title">Susan Sullivan Spoons</span><span class="card__aside">$56</span></span>
+                </button>
+                <template>
+                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Spoons</span></div></div>
+                  <div class="detail__body">
+                    <p class="eyebrow">Room · Susan Sullivan</p>
+                    <h3 class="detail__title">Spoons</h3>
+                    <p class="detail__price">$56</p>
+                    <div class="prose"><p>Hand-made spoons. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
+                    <button class="btn" type="button" data-add="Susan Sullivan Spoons" data-price="56">Add to cart</button>
+                  </div>
+                </template>
+              </li>
+              <li class="xgrid__item" data-category="room" data-price="56">
+                <button class="card" type="button" aria-expanded="false">
+                  <span class="media media--portrait media--type" aria-hidden="true"><span>Plates</span></span>
+                  <span class="card__meta"><span class="card__title">Manual Utility Plates</span><span class="card__aside">$56</span></span>
+                </button>
+                <template>
+                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Plates</span></div></div>
+                  <div class="detail__body">
+                    <p class="eyebrow">Room · Manual</p>
+                    <h3 class="detail__title">Utility Plates</h3>
+                    <p class="detail__price">$56</p>
+                    <div class="prose"><p>Everyday plates. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
+                    <button class="btn" type="button" data-add="Manual Utility Plates" data-price="56">Add to cart</button>
+                  </div>
+                </template>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== EVENTS ===================== -->
+      <section class="view page" data-page="events" aria-labelledby="events-title">
+        <h2 class="sr-only" id="events-title">Events</h2>
+        <header class="page-head">
+          <p class="lede">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.</p>
+        </header>
+
+        <div class="columns columns--events">
+          <div class="events-col">
+            <h3 class="eyebrow">Upcoming</h3>
+            <figure class="media media--landscape">
+              <img src="images/synth-red.jpg" srcset="images/sm/synth-red.jpg 800w, images/synth-red.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Hands on a synthesizer under red light" loading="lazy">
+            </figure>
+            <ol class="event-list">
+              <li class="event">
+                <span class="event__date">Jan 17<span>2027</span></span>
+                <div class="event__main">
+                  <h4 class="event__title">Winter Listening Session</h4>
+                  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.</p>
+                  <button class="more" type="button" data-toggle aria-expanded="false" aria-controls="ev-listening">See more <span class="plus" aria-hidden="true"></span></button>
+                  <div class="expander" id="ev-listening">
+                    <div class="expander__inner">
+                      <div class="event__details">
+                        <dl class="specs">
+                          <dt>Time</dt><dd>7–11 pm</dd>
+                          <dt>Where</dt><dd>Gallery &amp; forest</dd>
+                          <dt>Entry</dt><dd>Free, RSVP</dd>
+                        </dl>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean lacinia bibendum nulla sed consectetur.</p>
+                        <div class="event__photos">
+                          <span class="media media--landscape"><img src="images/sm/turntable.jpg" alt="Turntable in red light" loading="lazy"></span>
+                          <span class="media media--landscape"><img src="images/sm/forest-firepit.jpg" alt="Chairs around the fire pit" loading="lazy"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li class="event">
+                <span class="event__date">Jan 30<span>2027</span></span>
+                <div class="event__main">
+                  <h4 class="event__title">Artist Talk</h4>
+                  <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo.</p>
+                  <button class="more" type="button" data-toggle aria-expanded="false" aria-controls="ev-talk">See more <span class="plus" aria-hidden="true"></span></button>
+                  <div class="expander" id="ev-talk">
+                    <div class="expander__inner">
+                      <div class="event__details">
+                        <dl class="specs">
+                          <dt>Time</dt><dd>3–5 pm</dd>
+                          <dt>Where</dt><dd>Gallery</dd>
+                          <dt>Entry</dt><dd>Free</dd>
+                        </dl>
+                        <p>Cras mattis consectetur purus sit amet fermentum. Maecenas faucibus mollis interdum.</p>
+                        <div class="event__photos">
+                          <span class="media media--landscape"><img src="images/sm/showroom.jpg" alt="The showroom during the exhibition" loading="lazy"></span>
+                          <span class="media media--landscape"><img src="images/sm/gallery-wide.jpg" alt="The gallery wall and bench" loading="lazy"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li class="event">
+                <span class="event__date">Mar 14<span>2027</span></span>
+                <div class="event__main">
+                  <h4 class="event__title">Spring Market &amp; Open Studios</h4>
+                  <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla.</p>
+                  <button class="more" type="button" data-toggle aria-expanded="false" aria-controls="ev-market">See more <span class="plus" aria-hidden="true"></span></button>
+                  <div class="expander" id="ev-market">
+                    <div class="expander__inner">
+                      <div class="event__details">
+                        <dl class="specs">
+                          <dt>Time</dt><dd>12–6 pm</dd>
+                          <dt>Where</dt><dd>Yard &amp; studios</dd>
+                          <dt>Entry</dt><dd>Free</dd>
+                        </dl>
+                        <p>Vestibulum id ligula porta felis euismod semper. Nullam quis risus eget urna mollis ornare.</p>
+                        <div class="event__photos">
+                          <span class="media media--landscape"><img src="images/sm/yard-crowd.jpg" alt="Visitors in the yard" loading="lazy"></span>
+                          <span class="media media--landscape"><img src="images/sm/ceramics-table.jpg" alt="Ceramics on a table" loading="lazy"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="events-col">
+            <h3 class="eyebrow">Past</h3>
+            <figure class="media media--landscape">
+              <img src="images/crt-orange.jpg" srcset="images/sm/crt-orange.jpg 800w, images/crt-orange.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="A small CRT monitor glowing among cables" loading="lazy">
+            </figure>
+            <ol class="event-list">
+              <li class="event">
+                <span class="event__date">Jun 20<span>2026</span></span>
+                <div class="event__main">
+                  <h4 class="event__title">Up South</h4>
+                  <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim.</p>
+                  <button class="more" type="button" data-toggle aria-expanded="false" aria-controls="ev-up-south">See more <span class="plus" aria-hidden="true"></span></button>
+                  <div class="expander" id="ev-up-south">
+                    <div class="expander__inner">
+                      <div class="event__details">
+                        <p>Donec sed odio dui. Integer posuere erat a ante venenatis dapibus posuere velit aliquet.</p>
+                        <div class="event__photos">
+                          <span class="media media--landscape"><img src="images/sm/up-south-1.jpg" alt="Painted film in the trees" loading="lazy"></span>
+                          <span class="media media--landscape"><img src="images/sm/fabric-garden.jpg" alt="Visitors under fabric in the garden" loading="lazy"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li class="event">
+                <span class="event__date">Jun 13<span>2026</span></span>
+                <div class="event__main">
+                  <h4 class="event__title">Summer Weekend</h4>
+                  <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque.</p>
+                  <button class="more" type="button" data-toggle aria-expanded="false" aria-controls="ev-summer">See more <span class="plus" aria-hidden="true"></span></button>
+                  <div class="expander" id="ev-summer">
+                    <div class="expander__inner">
+                      <div class="event__details">
+                        <p>Etiam porta sem malesuada magna mollis euismod. Cum sociis natoque penatibus et magnis.</p>
+                        <div class="event__photos">
+                          <span class="media media--landscape"><img src="images/sm/dancefloor.jpg" alt="Crowded dance floor in the warehouse" loading="lazy"></span>
+                          <span class="media media--landscape"><img src="images/sm/garden-friends.jpg" alt="Friends in the garden" loading="lazy"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li class="event">
+                <span class="event__date">Mar 22<span>2026</span></span>
+                <div class="event__main">
+                  <h4 class="event__title">Red Room Night Session</h4>
+                  <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.</p>
+                  <button class="more" type="button" data-toggle aria-expanded="false" aria-controls="ev-red-room">See more <span class="plus" aria-hidden="true"></span></button>
+                  <div class="expander" id="ev-red-room">
+                    <div class="expander__inner">
+                      <div class="event__details">
+                        <p>Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Sed posuere consectetur est.</p>
+                        <div class="event__photos">
+                          <span class="media media--landscape"><img src="images/sm/dj-red.jpg" alt="DJ in red light" loading="lazy"></span>
+                          <span class="media media--landscape"><img src="images/sm/red-dance.jpg" alt="Dancers in a red room" loading="lazy"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li class="event">
+                <span class="event__date">Oct 05<span>2025</span></span>
+                <div class="event__main">
+                  <h4 class="event__title">Gallery Opening</h4>
+                  <p>Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.</p>
+                  <button class="more" type="button" data-toggle aria-expanded="false" aria-controls="ev-wave-forms">See more <span class="plus" aria-hidden="true"></span></button>
+                  <div class="expander" id="ev-wave-forms">
+                    <div class="expander__inner">
+                      <div class="event__details">
+                        <p>Fusce dapibus, tellus ac cursus commodo, tortor mauris condimentum nibh, ut fermentum massa.</p>
+                        <div class="event__photos">
+                          <span class="media media--landscape"><img src="images/sm/wood-relief-4.jpg" alt="Carved wood relief" loading="lazy"></span>
+                          <span class="media media--landscape"><img src="images/sm/candles-plinth.jpg" alt="Beeswax figures on a plinth" loading="lazy"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <svg class="chain" id="chain" aria-hidden="true"></svg>
+  </main>
+
+  <!-- Newsletter card, opened by ui.js -->
+  <dialog class="popup" id="newsletter" aria-labelledby="newsletter-title">
+    <figure class="popup__media media"><img src="images/sm/heart-light.jpg" alt="" loading="lazy"></figure>
+    <div class="popup__body">
+      <form method="dialog"><button class="popup__close" aria-label="Close newsletter signup"></button></form>
+      <h2 class="popup__title" id="newsletter-title">Stay in the loop</h2>
+      <p>Openings, events and new pieces. One email a month.</p>
+      <!-- Set action="" to your newsletter provider's form URL -->
+      <form class="form popup__form" data-form="newsletter" action="" method="post" novalidate data-success="You’re on the list.">
+        <div class="field">
+          <label class="sr-only" for="newsletter-email">Email</label>
+          <input id="newsletter-email" name="email" type="email" autocomplete="email" placeholder="Your email" required>
+          <button class="popup__submit" type="submit" aria-label="Sign up">→</button>
+          <p class="field__error"></p>
+        </div>
+        <p class="form__status" role="status"></p>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Appended to the bottom of every page; ids are made unique per page by ui.js -->
+  <template id="footer-template">
+    <footer class="site-footer">
+      <div class="site-footer__grid">
+        <div>
+          <h3 class="eyebrow">Customer care</h3>
+          <ul class="footer-links" data-accordion>
+            <li><button class="footer-link" type="button" data-toggle data-panel="contact" aria-expanded="false">Contact us <span class="plus" aria-hidden="true"></span></button></li>
+            <li><button class="footer-link" type="button" data-toggle data-panel="returns" aria-expanded="false">Returns <span class="plus" aria-hidden="true"></span></button></li>
+            <li><button class="footer-link" type="button" data-toggle data-panel="shipping" aria-expanded="false">Shipping <span class="plus" aria-hidden="true"></span></button></li>
+            <li><button class="footer-link" type="button" data-toggle data-panel="privacy" aria-expanded="false">Privacy policy <span class="plus" aria-hidden="true"></span></button></li>
+            <li><button class="footer-link" type="button" data-toggle data-panel="terms" aria-expanded="false">Terms of service <span class="plus" aria-hidden="true"></span></button></li>
+            <li><button class="footer-link" type="button" data-newsletter>Newsletter</button></li>
+          </ul>
+        </div>
+        <figure class="media media--footer">
+          <img src="images/sm/gallery-bench.jpg" alt="The Umbria Arts gallery with a long wooden bench" loading="lazy">
+        </figure>
+      </div>
+
+      <div class="expander" data-panel="contact">
+        <div class="expander__inner">
+          <div class="footer-panel">
+            <div>
+              <h4>Visit</h4>
+              <p>5100 Umbria Street<br>Philadelphia, PA 19128</p>
+              <p>Thursday to Sunday, 12–6 pm, and for events.</p>
+            </div>
+            <div>
+              <h4>Write</h4>
+              <p><a href="mailto:hello@umbriaarts.com">hello@umbriaarts.com</a></p>
+              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+            </div>
+            <div>
+              <h4>Press &amp; proposals</h4>
+              <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="expander" data-panel="returns">
+        <div class="expander__inner">
+          <div class="footer-panel">
+            <div>
+              <h4>Returns</h4>
+              <p>Unused items in their original packaging can be returned within 14 days of purchase for a full refund.</p>
+            </div>
+            <div>
+              <p>Vintage and one-of-a-kind pieces are final sale. Candles and body products can’t be returned once opened.</p>
+              <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="expander" data-panel="shipping">
+        <div class="expander__inner">
+          <div class="footer-panel">
+            <div>
+              <h4>Shipping</h4>
+              <p>Orders ship from Philadelphia within 3–5 working days. You’ll get a tracking link by email.</p>
+            </div>
+            <div>
+              <p>Free local pickup at the gallery during opening hours. Fragile pieces are packed by hand.</p>
+              <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="expander" data-panel="privacy">
+        <div class="expander__inner">
+          <div class="footer-panel">
+            <div>
+              <h4>Privacy policy</h4>
+              <p>We only collect what we need to answer messages, process orders and send the newsletter you signed up for.</p>
+            </div>
+            <div>
+              <p>We never sell your information. You can unsubscribe or ask us to delete your data at any time.</p>
+              <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="expander" data-panel="terms">
+        <div class="expander__inner">
+          <div class="footer-panel">
+            <div>
+              <h4>Terms of service</h4>
+              <p>By using this site or booking the space you agree to our house rules and booking conditions.</p>
+            </div>
+            <div>
+              <p>Artwork images are © the artists and may not be reproduced without permission.</p>
+              <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="site-footer__base"><span>© 2026 Umbria Arts</span><span>Thu–Sun, 12–6 pm</span><span>5100 Umbria Street, Philadelphia</span><button class="bw-dot" type="button" data-bw aria-pressed="false" aria-label="Black and white" title="Black and white"></button></p>
+    </footer>
+  </template>
+</body>
+</html>

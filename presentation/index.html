@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Umbria Arts — The Chain</title>
+  <!-- Archivo Black stands in for Arial Black where it isn't installed -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap">
+  <style>
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg, #1b0504);
+      transition: background-color 0.6s ease;
+    }
+
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: pointer;
+    }
+
+    .hint,
+    .bar {
+      position: fixed;
+      bottom: 14px;
+      margin: 0;
+      font: 600 11px/1.4 "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: opacity 0.6s ease;
+    }
+
+    .hint {
+      left: 16px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--panel, rgba(27, 5, 4, 0.8));
+      color: var(--panel-ink, #f3e3d6);
+      pointer-events: none;
+    }
+
+    .bar {
+      right: 16px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .bar button {
+      min-height: 34px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--panel, rgba(27, 5, 4, 0.8));
+      color: var(--panel-ink, #f3e3d6);
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      cursor: pointer;
+    }
+
+    .bar button:hover,
+    .bar button:focus-visible {
+      outline: 2px solid var(--hot, #ef5a3c);
+      outline-offset: 1px;
+    }
+
+    .hint.is-hidden,
+    .bar.is-hidden:not(:focus-within) {
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" role="img" aria-label="Umbria Arts: the words Umbria, Arts, Shop, People, Events, Space and Exhibitions joined into one moving chain that draws the space"></canvas>
+  <p class="hint" id="hint"></p>
+  <div class="bar" id="bar">
+    <button type="button" data-act="prev" aria-label="Previous layout">←</button>
+    <button type="button" data-act="next" aria-label="Next layout">→</button>
+    <button type="button" data-act="photos"></button>
+    <button type="button" data-act="palette"></button>
+    <button type="button" data-act="pause"></button>
+  </div>
+
+  <script>
+    // Each word's last letter is the next word's first letter, so the chain reads as one word.
+    const WORDS = [
+      { word: "UMBRIA", tint: "rgba(214, 48, 30, 0.55)", photos: ["gallery-wide", "showroom", "lumberyard-night", "gallery-bench", "dancing-bw"] },
+      { word: "ARTS", tint: "rgba(226, 110, 40, 0.5)", photos: ["wood-relief-3", "ceramic-checkered", "candle-sculpture", "painting-trees", "paper-boulder", "knit-vest"] },
+      { word: "SHOP", tint: "rgba(200, 60, 90, 0.45)", photos: ["candle-fruit", "candles-plinth", "ceramics-table", "forest-cylinders", "ceramic-patterned"] },
+      { word: "PEOPLE", tint: "rgba(236, 150, 125, 0.55)", photos: ["portrait-helmet", "reading-room", "portrait-pair", "garden-friends", "studio-cat", "zine-reader"] },
+      { word: "EVENTS", tint: "rgba(160, 30, 22, 0.55)", photos: ["dancefloor", "synth-red", "dj-red", "red-dance", "forest-firepit", "yard-crowd"] },
+      { word: "SPACE", tint: "rgba(210, 140, 70, 0.5)", photos: ["lighting", "forest-overlook", "lumber-stacks", "logs-dusk", "beam-texture", "forest-gathering"] },
+      { word: "EXHIBITIONS", tint: "rgba(185, 70, 50, 0.5)", photos: ["projectors", "crt-orange", "up-south-1", "warehouse-red", "screen-grid", "wood-relief"] },
+    ];
+
+    // wash: "word" uses each word's tint, a colour washes every photo, null keeps true colour.
+    const PALETTES = [
+      { name: "Lumber", bg: "#1b0504", ink: "#d6a07c", joint: "#f3e3d6", hot: "#ef5a3c", room: "#2a0b07", wash: "word" },
+      { name: "Paper", bg: "#f2ece4", ink: "#3a1a12", joint: "#a0522d", hot: "#e0401f", room: "#e3d9cd", wash: null },
+      { name: "Forest", bg: "#101a12", ink: "#a9b98f", joint: "#eef0e0", hot: "#f0a23a", room: "#1b281d", wash: "rgba(120, 150, 90, 0.45)" },
+      { name: "Darkroom", bg: "#000000", ink: "#ef5a3c", joint: "#ffffff", hot: "#ffd2c2", room: "#140404", wash: "rgba(239, 90, 60, 0.6)", gray: true },
+      { name: "Blueprint", bg: "#12233b", ink: "#8fb0d6", joint: "#f1f4f8", hot: "#ff7a45", room: "#1a2f4d", wash: "rgba(70, 120, 200, 0.5)", gray: true },
+      { name: "Mono", bg: "#111111", ink: "#7d7d7d", joint: "#c4c4c4", hot: "#ffffff", room: "#1c1c1c", wash: null, gray: true },
+    ];
+
+    // grid: several photos per room, each close to its own shape; whole: no cropping at all.
+    const PHOTO_MODES = ["grid", "whole", "off"];
+
+    const FONT = '"Arial Black", "Archivo Black", sans-serif';
+    const CAP = 0.716; // Arial Black cap height, in em
+    const TRACK = -0.02; // em
+    const GAP = 0.6; // em before the chain repeats
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const SPEED = reduceMotion ? 0 : 0.9; // em per second
+    const HOLD = 9000; // ms on each layout when playing
+    const MORPH = 1800; // ms to reflow between layouts
+    const HIGHLIGHT = 2600; // ms per highlighted word
+    const BLINK = 180; // ms the rooms stay empty when photos swap
+
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const hint = document.getElementById("hint");
+    const bar = document.getElementById("bar");
+
+    const mod = (a, n) => ((a % n) + n) % n;
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const lerpAngle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
+
+    // Shared letters belong to both neighbouring words.
+    const letters = [];
+    WORDS.forEach(({ word }, k) => {
+      const last = letters[letters.length - 1];
+      const start = last && last.char === word[0] ? letters.length - 1 : letters.length;
+      [...word].forEach((char, j) => {
+        letters[start + j] ??= { char, words: [] };
+        letters[start + j].words.push(k);
+      });
+    });
+
+    const photos = new Map();
+    for (const { photos: names } of WORDS) {
+      for (const name of names) {
+        const img = new Image();
+        img.src = `../images/${name}.jpg`;
+        photos.set(name, img);
+      }
+    }
+
+    // ---------- Paths: polylines the chain flows along, plus the rooms they leave open ----------
+
+    // Corners become short curves so letters turn instead of piling up.
+    function roundCorners(pts, R) {
+      const out = [pts[0]];
+      for (let i = 1; i < pts.length - 1; i++) {
+        const [a, p, b] = [pts[i - 1], pts[i], pts[i + 1]];
+        const la = Math.hypot(a[0] - p[0], a[1] - p[1]);
+        const lb = Math.hypot(b[0] - p[0], b[1] - p[1]);
+        const r = Math.min(R, la / 2, lb / 2);
+        const s = [p[0] + ((a[0] - p[0]) / la) * r, p[1] + ((a[1] - p[1]) / la) * r];
+        const e = [p[0] + ((b[0] - p[0]) / lb) * r, p[1] + ((b[1] - p[1]) / lb) * r];
+        for (let k = 0; k <= 8; k++) {
+          const t = k / 8;
+          const u = 1 - t;
+          out.push([u * u * s[0] + 2 * u * t * p[0] + t * t * e[0], u * u * s[1] + 2 * u * t * p[1] + t * t * e[1]]);
+        }
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    }
+
+    function makePath(pts, rooms = []) {
+      pts = roundCorners(pts, B * 0.9);
+      const segs = [];
+      let L = 0;
+      for (let i = 1; i < pts.length; i++) {
+        const [x0, y0] = pts[i - 1];
+        const [x1, y1] = pts[i];
+        const len = Math.hypot(x1 - x0, y1 - y0);
+        if (!len) continue;
+        segs.push({ x0, y0, dx: (x1 - x0) / len, dy: (y1 - y0) / len, start: L, len });
+        L += len;
+      }
+      return { segs, L, rooms };
+    }
+
+    // Point at arc length s; extends the first/last segment beyond the ends.
+    function at(path, s) {
+      let seg = path.segs[0];
+      if (s > 0) {
+        for (const g of path.segs) {
+          seg = g;
+          if (s <= g.start + g.len) break;
+        }
+      }
+      const t = s - seg.start;
+      return [seg.x0 + seg.dx * t, seg.y0 + seg.dy * t];
+    }
+
+    // A letter sits on the chord across its own width, so it leans into corners.
+    function place(path, s, w) {
+      const a = at(path, s - w / 2);
+      const b = at(path, s + w / 2);
+      return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, r: Math.atan2(b[1] - a[1], b[0] - a[0]) };
+    }
+
+    const LAYOUTS = [
+      {
+        name: "Corner",
+        build(W, H, B) {
+          const c = B / 2;
+          return makePath([[-3 * B, c], [W - c, c], [W - c, H + 3 * B]], [[0, B, W - B, H - B]]);
+        },
+      },
+      {
+        name: "Frame",
+        build(W, H, B) {
+          const c = B / 2;
+          return makePath([[-3 * B, c], [W - c, c], [W - c, H - c], [c, H - c], [c, c + B]], [[B, B, W - 2 * B, H - 2 * B]]);
+        },
+      },
+      {
+        name: "Rooms",
+        build(W, H, B) {
+          const c = B / 2;
+          const K = W > H * 1.2 ? 4 : 3;
+          const step = (W - B) / (K - 1);
+          const xs = Array.from({ length: K }, (_, i) => c + i * step);
+          const pts = [[xs[0], -3 * B]];
+          xs.forEach((x, i) => {
+            const down = i % 2 === 0;
+            if (i > 0) pts.push([x, down ? c : H - c]);
+            pts.push([x, down ? H - c : c]);
+          });
+          pts[pts.length - 1] = [xs[K - 1], (K - 1) % 2 === 0 ? H + 3 * B : -3 * B];
+          const rooms = xs.slice(0, -1).map((x, i) => (i % 2 === 0 ? [x + c, 0, step - B, H - B] : [x + c, B, step - B, H - B]));
+          return makePath(pts, rooms);
+        },
+      },
+      {
+        name: "Spiral",
+        build(W, H, B) {
+          const c = B / 2;
+          let [x0, y0, x1, y1] = [c, c, W - c, H - c];
+          const loops = Math.max(1, Math.min(3, Math.floor((Math.min(W, H) - 5 * B) / (2 * B))));
+          const pts = [[-3 * B, y0]];
+          for (let i = 0; i < loops; i++) {
+            pts.push([x1, y0], [x1, y1], [x0, y1], [x0, y0 + B]);
+            x0 += B;
+            y0 += B;
+            x1 -= B;
+            y1 -= B;
+          }
+          pts.push([x1, y0]);
+          return makePath(pts, [[x0 - c, y0 + c, x1 - x0 + B, y1 - y0]]);
+        },
+      },
+      {
+        name: "Fill",
+        build(W, H, B) {
+          const c = B / 2;
+          const rows = Math.floor(H / B);
+          const top = (H - rows * B) / 2 + c;
+          const pts = [[-3 * B, top]];
+          for (let r = 0; r < rows; r++) {
+            const y = top + r * B;
+            const right = r % 2 === 0;
+            pts.push([right ? W - c : c, y]);
+            if (r < rows - 1) pts.push([right ? W - c : c, y + B]);
+          }
+          pts[pts.length - 1][0] = (rows - 1) % 2 === 0 ? W + 3 * B : -3 * B;
+          return makePath(pts);
+        },
+      },
+    ];
+
+    // ---------- State ----------
+
+    let W = 0;
+    let H = 0;
+    let B = 0;
+    let F = 0;
+    let dpr = 1;
+    let paths = [];
+    const left = [];
+    const adv = [];
+    let cycle = 0;
+
+    let pos = 0; // em travelled along the path
+    let current = 0;
+    let from = null;
+    let morphStart = 0;
+    let layoutSince = 0;
+    let hl = 0;
+    let hlSince = 0;
+    let photoTurn = 0;
+    let paused = false;
+    let autoplay = !reduceMotion;
+    let photoMode = 0;
+    let palette = 0;
+    let last = performance.now();
+
+    function measure() {
+      ctx.font = `100px ${FONT}`;
+      let x = 0;
+      letters.forEach(({ char }, i) => {
+        adv[i] = ctx.measureText(char).width / 100 + TRACK;
+        left[i] = x;
+        x += adv[i];
+      });
+      cycle = x + GAP;
+    }
+
+    function setup() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = innerWidth;
+      H = innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      B = Math.round(Math.max(36, Math.min(120, Math.min(W, H) * 0.09)));
+      F = (B * 0.88) / CAP;
+      paths = LAYOUTS.map((l) => l.build(W, H, B));
+    }
+
+    function goTo(i) {
+      const now = performance.now();
+      from = current;
+      current = mod(i, LAYOUTS.length);
+      morphStart = now;
+      layoutSince = now;
+      showHint();
+    }
+
+    // ---------- Drawing ----------
+
+    function drawPhoto(img, x, y, w, h, whole) {
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      if (whole) {
+        const s = Math.min(w / iw, h / ih);
+        const [dw, dh] = [iw * s, ih * s];
+        const box = [x + (w - dw) / 2, y + (h - dh) / 2, dw, dh];
+        ctx.drawImage(img, ...box);
+        return box;
+      }
+      const s = Math.max(w / iw, h / ih);
+      const [sw, sh] = [w / s, h / s];
+      ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
+      return [x, y, w, h];
+    }
+
+    // Split long rooms into cells close to a photo's 3:2 shape.
+    function cellsFor(x, y, w, h, gap) {
+      const across = w >= h;
+      const n = Math.max(1, Math.min(5, Math.round((across ? w / h : h / w) / 1.5)));
+      return Array.from({ length: n }, (_, i) =>
+        across
+          ? [x + i * ((w + gap) / n), y, (w + gap) / n - gap, h]
+          : [x, y + i * ((h + gap) / n), w, (h + gap) / n - gap]
+      );
+    }
+
+    // The photo whose shape best matches the cell, so crops stay gentle.
+    function pickPhoto(pool, start, aspect, used) {
+      let best = null;
+      let bestScore = Infinity;
+      for (let k = 0; k < pool.length; k++) {
+        const name = pool[(start + k) % pool.length];
+        const img = photos.get(name);
+        if (used.has(name) || !img.complete || !img.naturalWidth) continue;
+        const score = Math.abs(Math.log(img.naturalWidth / img.naturalHeight / aspect)) + k * 0.01;
+        if (score < bestScore) [best, bestScore] = [name, score];
+      }
+      if (best) used.add(best);
+      return best && photos.get(best);
+    }
+
+    function drawRooms(path, alpha, now) {
+      const mode = PHOTO_MODES[photoMode];
+      if (mode === "off" || alpha <= 0) return;
+      const pal = PALETTES[palette];
+      const { tint, photos: pool } = WORDS[hl];
+      const wash = pal.wash === "word" ? tint : pal.wash;
+      const blink = now - hlSince < BLINK;
+      const g = B * 0.2;
+      path.rooms.forEach(([x, y, w, h], i) => {
+        [x, y, w, h] = [x + g, y + g, w - 2 * g, h - 2 * g];
+        if (w < 24 || h < 24) return;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = pal.room;
+        ctx.fillRect(x, y, w, h);
+        if (blink) return;
+        const used = new Set();
+        for (const [cx, cy, cw, ch] of cellsFor(x, y, w, h, g)) {
+          const img = pickPhoto(pool, photoTurn + i * 2, cw / ch, used);
+          if (!img) continue;
+          ctx.filter = pal.gray ? "grayscale(1) contrast(1.1)" : "none";
+          const box = drawPhoto(img, cx, cy, cw, ch, mode === "whole");
+          ctx.filter = "none";
+          if (!wash) continue;
+          ctx.globalCompositeOperation = "multiply";
+          ctx.fillStyle = wash;
+          ctx.fillRect(...box);
+          ctx.globalCompositeOperation = "source-over";
+        }
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    // Letters fade in and out where an open path starts and ends.
+    const fade = (path, s) => clamp(s / (1.2 * B)) * clamp((path.L - s) / (1.2 * B));
+
+    function colorFor(i) {
+      const { words } = letters[i];
+      const pal = PALETTES[palette];
+      if (words.includes(hl)) return pal.hot;
+      return words.length > 1 ? pal.joint : pal.ink;
+    }
+
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (!paused) pos += SPEED * dt;
+
+      if (!paused && now - hlSince > HIGHLIGHT) {
+        hl = (hl + 1) % WORDS.length;
+        hlSince = now;
+        photoTurn++;
+      }
+      if (autoplay && !paused && from === null && now - layoutSince > HOLD) goTo(current + 1);
+
+      const T = from === null ? 1 : clamp((now - morphStart) / MORPH);
+      const A = from === null ? null : paths[from];
+      const P = paths[current];
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = PALETTES[palette].bg;
+      ctx.fillRect(0, 0, W, H);
+      if (A) drawRooms(A, 1 - ease(T), now);
+      drawRooms(P, A ? ease(T) : 1, now);
+
+      ctx.font = `${F}px ${FONT}`;
+      ctx.textAlign = "center";
+      const maxL = Math.max(P.L, A ? A.L : 0);
+      const baseline = (CAP * F) / 2;
+      for (let n = Math.floor(pos / cycle) * letters.length; ; n++) {
+        const i = mod(n, letters.length);
+        const w = adv[i] * F;
+        const s = (Math.floor(n / letters.length) * cycle + left[i] - pos) * F + w / 2;
+        if (s - w > maxL) break;
+        if (s + w < 0) continue;
+
+        let p = place(P, s, w);
+        let alpha = fade(P, s);
+        if (A) {
+          // A wave runs along the chain: early letters reflow first.
+          const t = ease(clamp((T - (s / maxL) * 0.5) / 0.5));
+          const q = place(A, s, w);
+          p = { x: lerp(q.x, p.x, t), y: lerp(q.y, p.y, t), r: lerpAngle(q.r, p.r, t) };
+          alpha = lerp(fade(A, s), alpha, t);
+        }
+        if (alpha <= 0.01) continue;
+
+        const cos = Math.cos(p.r);
+        const sin = Math.sin(p.r);
+        ctx.setTransform(dpr * cos, dpr * sin, -dpr * sin, dpr * cos, dpr * p.x, dpr * p.y);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = colorFor(i);
+        ctx.fillText(letters[i].char, 0, baseline);
+      }
+      ctx.globalAlpha = 1;
+
+      if (T >= 1) from = null;
+      requestAnimationFrame(frame);
+    }
+
+    // ---------- Controls ----------
+
+    function applyPalette() {
+      const pal = PALETTES[palette];
+      const root = document.documentElement.style;
+      root.setProperty("--bg", pal.bg);
+      root.setProperty("--panel", `color-mix(in srgb, ${pal.bg} 82%, transparent)`);
+      root.setProperty("--panel-ink", pal.joint);
+      root.setProperty("--hot", pal.hot);
+    }
+
+    const ACTIONS = {
+      next: () => goTo(current + 1),
+      prev: () => goTo(current - 1),
+      pause: () => (paused = !paused),
+      auto: () => (autoplay = !autoplay),
+      photos: () => (photoMode = (photoMode + 1) % PHOTO_MODES.length),
+      palette: () => {
+        palette = (palette + 1) % PALETTES.length;
+        applyPalette();
+      },
+      fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()),
+    };
+
+    let hintTimer = 0;
+    function showHint() {
+      const label = `${String(current + 1).padStart(2, "0")} / ${String(LAYOUTS.length).padStart(2, "0")} ${LAYOUTS[current].name}`;
+      const state = paused ? "paused" : autoplay ? "auto" : "manual";
+      hint.textContent = `${label} · ${state} — ← → layout · V photos · C colours · space pause · A auto · F fullscreen`;
+      bar.querySelector('[data-act="photos"]').textContent = `Photos: ${PHOTO_MODES[photoMode]}`;
+      bar.querySelector('[data-act="palette"]').textContent = `Colours: ${PALETTES[palette].name}`;
+      bar.querySelector('[data-act="pause"]').textContent = paused ? "Play" : "Pause";
+      hint.classList.remove("is-hidden");
+      bar.classList.remove("is-hidden");
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => {
+        hint.classList.add("is-hidden");
+        bar.classList.add("is-hidden");
+      }, 3500);
+    }
+
+    const KEYS = {
+      arrowright: "next", arrowdown: "next", pagedown: "next", enter: "next",
+      arrowleft: "prev", arrowup: "prev", pageup: "prev",
+      " ": "pause", a: "auto", v: "photos", i: "photos", c: "palette", f: "fullscreen",
+    };
+
+    addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const key = e.key.toLowerCase();
+      if (e.target.closest?.("button") && (key === "enter" || key === " ")) return;
+      if (key >= "1" && key <= String(LAYOUTS.length)) goTo(Number(key) - 1);
+      else if (KEYS[key]) ACTIONS[KEYS[key]]();
+      else return;
+      e.preventDefault();
+      layoutSince = performance.now();
+      showHint();
+    });
+
+    bar.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      ACTIONS[btn.dataset.act]();
+      layoutSince = performance.now();
+      showHint();
+    });
+
+    canvas.addEventListener("click", () => goTo(current + 1));
+    addEventListener("mousemove", showHint);
+    addEventListener("resize", setup);
+
+    // ---------- Start ----------
+
+    measure();
+    setup();
+    applyPalette();
+    showHint();
+    layoutSince = hlSince = performance.now();
+    requestAnimationFrame(frame);
+    document.fonts.ready.then(measure);
+    document.fonts.addEventListener("loadingdone", measure);
+  </script>
+</body>
+</html>
