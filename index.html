@@ -335,299 +335,208 @@
             <img src="images/showroom.jpg" srcset="images/sm/showroom.jpg 800w, images/showroom.jpg 1600w" sizes="(max-width: 800px) 100vw, 80vw" alt="The showroom with shelves of objects, a white plinth and clothing racks" loading="lazy">
           </figure>
           <p class="lede">A considered selection of art, objects, books, and design from our showroom.</p>
+          <p class="shop-intro__note">Pay and collect in the showroom, Thu–Sun, 10 am–5 pm. Online checkout is coming soon.</p>
         </div>
 
         <div class="shop">
-          <aside class="shop__side">
-            <div class="shop__group" role="group" aria-label="Category">
-              <span class="shop__label">Category</span>
-              <button class="toggle" type="button" data-filter="body" aria-pressed="false">Body</button>
-              <button class="toggle" type="button" data-filter="room" aria-pressed="false">Room</button>
-              <button class="toggle" type="button" data-filter="mind" aria-pressed="false">Mind</button>
+          <div class="shop__bar">
+            <div class="shop__filters" role="group" aria-label="Filter by category">
+              <button class="shop__filter" type="button" data-filter="" aria-pressed="true">All</button>
+              <button class="shop__filter" type="button" data-filter="art" aria-pressed="false">Art</button>
+              <button class="shop__filter" type="button" data-filter="objects" aria-pressed="false">Objects</button>
+              <button class="shop__filter" type="button" data-filter="design" aria-pressed="false">Design</button>
             </div>
-            <div class="shop__group" role="group" aria-label="Sort by">
-              <span class="shop__label">Sort by</span>
-              <button class="toggle" type="button" data-sort="desc" aria-pressed="false">Price: high to low</button>
-              <button class="toggle" type="button" data-sort="asc" aria-pressed="false">Price: low to high</button>
-            </div>
-            <figure class="media media--tall">
-              <img src="images/sm/forest-cylinders.jpg" alt="Two white paper columns standing in the forest" loading="lazy">
-            </figure>
-          </aside>
-
-          <div class="shop__main">
-            <div class="shop__bar">
-              <button class="cart" type="button" data-toggle aria-expanded="false" aria-controls="cart-panel">Cart <span class="cart__count">0</span><span class="sr-only"> items</span></button>
-            </div>
-            <div class="expander" id="cart-panel">
-              <div class="expander__inner">
-                <div class="cart-panel">
-                  <p class="cart-panel__empty">Your cart is empty. Select a product to see details and add it.</p>
-                  <div class="cart-panel__full" hidden>
-                    <ul class="cart-panel__list"></ul>
-                    <p class="cart-panel__sum"><span>Subtotal</span><span class="cart-panel__total">$0</span></p>
-                    <button class="btn" type="button" data-checkout>Checkout</button>
-                    <p class="cart-panel__note" hidden>Online checkout is coming soon. For now, items can be paid for and collected in the showroom, Thu–Sun, 10 am–5 pm.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <ul class="xgrid products">
-              <li class="xgrid__item" data-category="room" data-price="40">
-                <button class="card" type="button" aria-expanded="false">
-                  <span class="media media--portrait"><img src="images/sm/candle-sculpture.jpg" alt="" loading="lazy"></span>
-                  <span class="card__meta"><span class="card__title">Sculpture Beeswax Candle</span><span class="card__aside">$40</span></span>
-                </button>
-                <template>
-                  <div class="detail__gallery">
-                    <figure class="media"><img src="images/candle-sculpture.jpg" srcset="images/sm/candle-sculpture.jpg 800w, images/candle-sculpture.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Stacked white beeswax candle"></figure>
-                    <figure class="media"><img src="images/sm/candles-plinth.jpg" alt="Three sculpture candles on a plinth"></figure>
-                  </div>
-                  <div class="detail__body">
-                    <p class="eyebrow">Room</p>
-                    <h3 class="detail__title">Sculpture Beeswax Candle</h3>
-                    <p class="detail__price">$40</p>
-                    <div class="prose"><p>Stacked, hand-poured beeswax that burns slowly and smells faintly of honey. Each one comes out a little different.</p></div>
-                    <dl class="specs">
-                      <dt>Material</dt><dd>Beeswax, cotton wick</dd>
-                      <dt>Size</dt><dd>Approx. 7 in tall</dd>
-                      <dt>Burn time</dt><dd>About 20 hours</dd>
-                    </dl>
-                    <button class="btn" type="button" data-add="Sculpture Beeswax Candle" data-price="40">Add to cart</button>
-                  </div>
-                </template>
-              </li>
-              <li class="xgrid__item" data-category="room" data-price="40">
-                <button class="card" type="button" aria-expanded="false">
-                  <span class="media media--portrait"><img src="images/sm/candle-fruit.jpg" alt="" loading="lazy"></span>
-                  <span class="card__meta"><span class="card__title">Fruit Beeswax Candle</span><span class="card__aside">$40</span></span>
-                </button>
-                <template>
-                  <div class="detail__gallery detail__gallery--single">
-                    <figure class="media"><img src="images/candle-fruit.jpg" srcset="images/sm/candle-fruit.jpg 800w, images/candle-fruit.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Purple beeswax candle shaped like stacked fruit"></figure>
-                  </div>
-                  <div class="detail__body">
-                    <p class="eyebrow">Room</p>
-                    <h3 class="detail__title">Fruit Beeswax Candle</h3>
-                    <p class="detail__price">$40</p>
-                    <div class="prose"><p>A small still life you can light, cast from real fruit in tinted beeswax.</p></div>
-                    <dl class="specs">
-                      <dt>Material</dt><dd>Beeswax, cotton wick</dd>
-                      <dt>Size</dt><dd>Approx. 4 in tall</dd>
-                      <dt>Burn time</dt><dd>About 12 hours</dd>
-                    </dl>
-                    <button class="btn" type="button" data-add="Fruit Beeswax Candle" data-price="40">Add to cart</button>
-                  </div>
-                </template>
-              </li>
-              <li class="xgrid__item" data-category="body" data-price="40">
-                <button class="card" type="button" aria-expanded="false">
-                  <span class="media media--portrait media--type" aria-hidden="true"><span>Pumice Soap</span></span>
-                  <span class="card__meta"><span class="card__title">Life Research Lab Pumice Soap</span><span class="card__aside">$40</span></span>
-                </button>
-                <template>
-                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Pumice Soap</span></div></div>
-                  <div class="detail__body">
-                    <p class="eyebrow">Body · Life Research Lab</p>
-                    <h3 class="detail__title">Pumice Soap</h3>
-                    <p class="detail__price">$40</p>
-                    <div class="prose"><p>A scrubbing bar with fine volcanic pumice. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
-                    <dl class="specs">
-                      <dt>Weight</dt><dd>Approx. 5 oz</dd>
-                      <dt>Made in</dt><dd>USA</dd>
-                    </dl>
-                    <button class="btn" type="button" data-add="Life Research Lab Pumice Soap" data-price="40">Add to cart</button>
-                  </div>
-                </template>
-              </li>
-              <li class="xgrid__item" data-category="mind" data-price="10">
-                <button class="card" type="button" aria-expanded="false">
-                  <span class="media media--portrait media--type" aria-hidden="true"><span>High &amp; Lonely</span></span>
-                  <span class="card__meta"><span class="card__title">High &amp; Lonely</span><span class="card__aside">$10</span></span>
-                </button>
-                <template>
-                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>High &amp; Lonely</span></div></div>
-                  <div class="detail__body">
-                    <p class="eyebrow">Mind</p>
-                    <h3 class="detail__title">High &amp; Lonely</h3>
-                    <p class="detail__price">$10</p>
-                    <div class="prose"><p>Hand-rolled incense. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
-                    <dl class="specs">
-                      <dt>Contents</dt><dd>20 sticks</dd>
-                    </dl>
-                    <button class="btn" type="button" data-add="High &amp; Lonely" data-price="10">Add to cart</button>
-                  </div>
-                </template>
-              </li>
-              <li class="xgrid__item" data-category="body" data-price="12">
-                <button class="card" type="button" aria-expanded="false">
-                  <span class="media media--portrait media--type" aria-hidden="true"><span>Yay for Earth</span></span>
-                  <span class="card__meta"><span class="card__title">Yay for Earth</span><span class="card__aside">$12</span></span>
-                </button>
-                <template>
-                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Yay for Earth</span></div></div>
-                  <div class="detail__body">
-                    <p class="eyebrow">Body</p>
-                    <h3 class="detail__title">Yay for Earth</h3>
-                    <p class="detail__price">$12</p>
-                    <div class="prose"><p>Plant-based skincare. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
-                    <dl class="specs">
-                      <dt>Size</dt><dd>1 fl oz</dd>
-                    </dl>
-                    <button class="btn" type="button" data-add="Yay for Earth" data-price="12">Add to cart</button>
-                  </div>
-                </template>
-              </li>
-              <li class="xgrid__item" data-category="body" data-price="16">
-                <button class="card" type="button" aria-expanded="false">
-                  <span class="media media--portrait media--type" aria-hidden="true"><span>Socks</span></span>
-                  <span class="card__meta"><span class="card__title">Le Bon Shoppe Socks</span><span class="card__aside">$16</span></span>
-                </button>
-                <template>
-                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Socks</span></div></div>
-                  <div class="detail__body">
-                    <p class="eyebrow">Body · Le Bon Shoppe</p>
-                    <h3 class="detail__title">Socks</h3>
-                    <p class="detail__price">$16</p>
-                    <div class="prose"><p>Soft cotton-blend socks. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
-                    <dl class="specs">
-                      <dt>Size</dt><dd>One size</dd>
-                    </dl>
-                    <button class="btn" type="button" data-add="Le Bon Shoppe Socks" data-price="16">Add to cart</button>
-                  </div>
-                </template>
-              </li>
-              <li class="xgrid__item" data-category="room" data-price="24">
-                <button class="card" type="button" aria-expanded="false">
-                  <span class="media media--portrait media--type" aria-hidden="true"><span>Bar Blade</span></span>
-                  <span class="card__meta"><span class="card__title">Manual Black Bar Blade</span><span class="card__aside">$24</span></span>
-                </button>
-                <template>
-                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Bar Blade</span></div></div>
-                  <div class="detail__body">
-                    <p class="eyebrow">Room · Manual</p>
-                    <h3 class="detail__title">Black Bar Blade</h3>
-                    <p class="detail__price">$24</p>
-                    <div class="prose"><p>A solid steel bottle opener. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
-                    <button class="btn" type="button" data-add="Manual Black Bar Blade" data-price="24">Add to cart</button>
-                  </div>
-                </template>
-              </li>
-              <li class="xgrid__item" data-category="room" data-price="24">
-                <button class="card" type="button" aria-expanded="false">
-                  <span class="media media--portrait media--type" aria-hidden="true"><span>Xaquixe Glass</span></span>
-                  <span class="card__meta"><span class="card__title">Xaquixe Glass</span><span class="card__aside">$24</span></span>
-                </button>
-                <template>
-                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Xaquixe Glass</span></div></div>
-                  <div class="detail__body">
-                    <p class="eyebrow">Room · Xaquixe</p>
-                    <h3 class="detail__title">Xaquixe Glass</h3>
-                    <p class="detail__price">$24</p>
-                    <div class="prose"><p>A hand-blown glass tumbler. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
-                    <button class="btn" type="button" data-add="Xaquixe Glass" data-price="24">Add to cart</button>
-                  </div>
-                </template>
-              </li>
-              <li class="xgrid__item" data-category="mind" data-price="44">
-                <button class="card" type="button" aria-expanded="false">
-                  <span class="media media--portrait media--type" aria-hidden="true"><span>Oima</span></span>
-                  <span class="card__meta"><span class="card__title">Oima Notebook</span><span class="card__aside">$44</span></span>
-                </button>
-                <template>
-                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Oima</span></div></div>
-                  <div class="detail__body">
-                    <p class="eyebrow">Mind · Oima</p>
-                    <h3 class="detail__title">Notebook</h3>
-                    <p class="detail__price">$44</p>
-                    <div class="prose"><p>A cloth-bound notebook. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
-                    <button class="btn" type="button" data-add="Oima Notebook" data-price="44">Add to cart</button>
-                  </div>
-                </template>
-              </li>
-              <li class="xgrid__item" data-category="mind" data-price="10">
-                <button class="card" type="button" aria-expanded="false">
-                  <span class="media media--portrait media--type" aria-hidden="true"><span>Foxy’s Funk</span></span>
-                  <span class="card__meta"><span class="card__title">Foxy’s Funk</span><span class="card__aside">$10</span></span>
-                </button>
-                <template>
-                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Foxy’s Funk</span></div></div>
-                  <div class="detail__body">
-                    <p class="eyebrow">Mind</p>
-                    <h3 class="detail__title">Foxy’s Funk</h3>
-                    <p class="detail__price">$10</p>
-                    <div class="prose"><p>Incense with its own holder. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
-                    <button class="btn" type="button" data-add="Foxy’s Funk" data-price="10">Add to cart</button>
-                  </div>
-                </template>
-              </li>
-              <li class="xgrid__item" data-category="room" data-price="56">
-                <button class="card" type="button" aria-expanded="false">
-                  <span class="media media--portrait media--type" aria-hidden="true"><span>Glass Jug</span></span>
-                  <span class="card__meta"><span class="card__title">Xaquixe Glass Jug</span><span class="card__aside">$56</span></span>
-                </button>
-                <template>
-                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Glass Jug</span></div></div>
-                  <div class="detail__body">
-                    <p class="eyebrow">Room · Xaquixe</p>
-                    <h3 class="detail__title">Glass Jug</h3>
-                    <p class="detail__price">$56</p>
-                    <div class="prose"><p>A hand-blown glass pitcher. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
-                    <button class="btn" type="button" data-add="Xaquixe Glass Jug" data-price="56">Add to cart</button>
-                  </div>
-                </template>
-              </li>
-              <li class="xgrid__item" data-category="room" data-price="80">
-                <button class="card" type="button" aria-expanded="false">
-                  <span class="media media--portrait media--type" aria-hidden="true"><span>Sconce</span></span>
-                  <span class="card__meta"><span class="card__title">Vintage Candle Sconce</span><span class="card__aside">$80</span></span>
-                </button>
-                <template>
-                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Sconce</span></div></div>
-                  <div class="detail__body">
-                    <p class="eyebrow">Room · Vintage</p>
-                    <h3 class="detail__title">Candle Sconce</h3>
-                    <p class="detail__price">$80</p>
-                    <div class="prose"><p>A one-of-a-kind wall sconce. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
-                    <button class="btn" type="button" data-add="Vintage Candle Sconce" data-price="80">Add to cart</button>
-                  </div>
-                </template>
-              </li>
-              <li class="xgrid__item" data-category="room" data-price="56">
-                <button class="card" type="button" aria-expanded="false">
-                  <span class="media media--portrait media--type" aria-hidden="true"><span>Spoons</span></span>
-                  <span class="card__meta"><span class="card__title">Susan Sullivan Spoons</span><span class="card__aside">$56</span></span>
-                </button>
-                <template>
-                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Spoons</span></div></div>
-                  <div class="detail__body">
-                    <p class="eyebrow">Room · Susan Sullivan</p>
-                    <h3 class="detail__title">Spoons</h3>
-                    <p class="detail__price">$56</p>
-                    <div class="prose"><p>Hand-made spoons. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
-                    <button class="btn" type="button" data-add="Susan Sullivan Spoons" data-price="56">Add to cart</button>
-                  </div>
-                </template>
-              </li>
-              <li class="xgrid__item" data-category="room" data-price="56">
-                <button class="card" type="button" aria-expanded="false">
-                  <span class="media media--portrait media--type" aria-hidden="true"><span>Plates</span></span>
-                  <span class="card__meta"><span class="card__title">Manual Utility Plates</span><span class="card__aside">$56</span></span>
-                </button>
-                <template>
-                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Plates</span></div></div>
-                  <div class="detail__body">
-                    <p class="eyebrow">Room · Manual</p>
-                    <h3 class="detail__title">Utility Plates</h3>
-                    <p class="detail__price">$56</p>
-                    <div class="prose"><p>Everyday plates. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
-                    <button class="btn" type="button" data-add="Manual Utility Plates" data-price="56">Add to cart</button>
-                  </div>
-                </template>
-              </li>
-            </ul>
+            <p class="shop__count" aria-live="polite"><span data-count>20</span> pieces</p>
           </div>
+
+          <ul class="xgrid products">
+            <li class="xgrid__item" data-category="art">
+              <button class="card" type="button" aria-expanded="false">
+                <span class="media media--portrait"><img src="images/sm/shop-relief-pale-2.jpg" alt="" loading="lazy"><img class="card__alt" src="images/sm/shop-relief-pale-1.jpg" alt="" loading="lazy"></span>
+                <span class="card__meta"><span class="card__title">Wave Relief, Pale</span><span class="card__aside">On request</span></span>
+                <span class="card__sub">Art · Carved reclaimed wood</span>
+              </button>
+              <template>
+                <div class="detail__gallery">
+                  <figure class="media"><img src="images/shop-relief-pale-1.jpg" srcset="images/sm/shop-relief-pale-1.jpg 800w, images/shop-relief-pale-1.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Pale carved wood relief with wave-like ridges on a white wall"></figure>
+                  <figure class="media"><img src="images/sm/shop-relief-pale-2.jpg" alt="The pale relief on the wall, seen from further back"></figure>
+                </div>
+                <div class="detail__body">
+                  <p class="eyebrow">Art</p>
+                  <h3 class="detail__title">Wave Relief, Pale</h3>
+                  <p class="detail__price">Price on request</p>
+                  <div class="prose"><p>A wall piece carved from reclaimed wood. The relief follows the grain of the board until the wood starts to look soft, almost poured.</p></div>
+                  <a class="btn" href="mailto:hello@umbriaarts.com?subject=Shop%20inquiry%3A%20Wave%20Relief%2C%20Pale">Ask about this piece ↗</a>
+                </div>
+              </template>
+            </li>
+            <li class="xgrid__item" data-category="art">
+              <button class="card" type="button" aria-expanded="false">
+                <span class="media media--portrait"><img src="images/sm/shop-relief-amber-1.jpg" alt="" loading="lazy"><img class="card__alt" src="images/sm/shop-relief-amber-3.jpg" alt="" loading="lazy"></span>
+                <span class="card__meta"><span class="card__title">Wave Relief, Amber</span><span class="card__aside">On request</span></span>
+                <span class="card__sub">Art · Carved reclaimed wood</span>
+              </button>
+              <template>
+                <div class="detail__gallery">
+                  <figure class="media"><img src="images/shop-relief-amber-2.jpg" srcset="images/sm/shop-relief-amber-2.jpg 800w, images/shop-relief-amber-2.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Amber carved wood relief with deep wave-like ridges"></figure>
+                  <figure class="media"><img src="images/sm/shop-relief-amber-1.jpg" alt="The amber relief seen straight on"></figure>
+                  <figure class="media"><img src="images/sm/shop-relief-amber-3.jpg" alt="The amber relief hanging in the showroom"></figure>
+                </div>
+                <div class="detail__body">
+                  <p class="eyebrow">Art</p>
+                  <h3 class="detail__title">Wave Relief, Amber</h3>
+                  <p class="detail__price">Price on request</p>
+                  <div class="prose"><p>A darker companion to the pale relief, carved from a warmer board with deeper, rounder ridges.</p></div>
+                  <a class="btn" href="mailto:hello@umbriaarts.com?subject=Shop%20inquiry%3A%20Wave%20Relief%2C%20Amber">Ask about this piece ↗</a>
+                </div>
+              </template>
+            </li>
+            <li class="xgrid__item" data-category="art">
+              <button class="card" type="button" aria-expanded="false">
+                <span class="media media--portrait"><img src="images/sm/shop-vessel-check-1.jpg" alt="" loading="lazy"><img class="card__alt" src="images/sm/shop-vessel-check-2.jpg" alt="" loading="lazy"></span>
+                <span class="card__meta"><span class="card__title">Patchwork Vessel, Checks</span><span class="card__aside">On request</span></span>
+                <span class="card__sub">Art · Glazed ceramic</span>
+              </button>
+              <template>
+                <div class="detail__gallery">
+                  <figure class="media"><img src="images/shop-vessel-check-1.jpg" srcset="images/sm/shop-vessel-check-1.jpg 800w, images/shop-vessel-check-1.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Crumpled ceramic vessel painted in green checks and yellow florals"></figure>
+                  <figure class="media"><img src="images/sm/shop-vessel-check-2.jpg" alt="The vessel among other patterned ceramics on a wooden table"></figure>
+                </div>
+                <div class="detail__body">
+                  <p class="eyebrow">Art</p>
+                  <h3 class="detail__title">Patchwork Vessel, Checks</h3>
+                  <p class="detail__price">Price on request</p>
+                  <div class="prose"><p>Hand-built, pinched and folded, then painted like a quilt: checks, flowers and drips layered until no two sides match.</p></div>
+                  <a class="btn" href="mailto:hello@umbriaarts.com?subject=Shop%20inquiry%3A%20Patchwork%20Vessel%2C%20Checks">Ask about this piece ↗</a>
+                </div>
+              </template>
+            </li>
+            <li class="xgrid__item" data-category="art">
+              <button class="card" type="button" aria-expanded="false">
+                <span class="media media--portrait"><img src="images/sm/shop-vessel-orange.jpg" alt="" loading="lazy"></span>
+                <span class="card__meta"><span class="card__title">Patchwork Vessel, Coral</span><span class="card__aside">On request</span></span>
+                <span class="card__sub">Art · Glazed ceramic</span>
+              </button>
+              <template>
+                <div class="detail__gallery detail__gallery--single">
+                  <figure class="media"><img src="images/shop-vessel-orange.jpg" srcset="images/sm/shop-vessel-orange.jpg 800w, images/shop-vessel-orange.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Ceramic vessel patterned in coral, blue and cream"></figure>
+                </div>
+                <div class="detail__body">
+                  <p class="eyebrow">Art</p>
+                  <h3 class="detail__title">Patchwork Vessel, Coral</h3>
+                  <p class="detail__price">Price on request</p>
+                  <div class="prose"><p>From the same series: a taller, stacked form covered in coral and blue patterns.</p></div>
+                  <a class="btn" href="mailto:hello@umbriaarts.com?subject=Shop%20inquiry%3A%20Patchwork%20Vessel%2C%20Coral">Ask about this piece ↗</a>
+                </div>
+              </template>
+            </li>
+            <li class="xgrid__item" data-category="art">
+              <button class="card" type="button" aria-expanded="false">
+                <span class="media media--portrait"><img src="images/sm/shop-night-garden.jpg" alt="" loading="lazy"></span>
+                <span class="card__meta"><span class="card__title">Night Garden</span><span class="card__aside">On request</span></span>
+                <span class="card__sub">Art · Painting</span>
+              </button>
+              <template>
+                <div class="detail__gallery detail__gallery--single">
+                  <figure class="media"><img src="images/shop-night-garden.jpg" srcset="images/sm/shop-night-garden.jpg 800w, images/shop-night-garden.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Painting of black plant silhouettes over a pink and yellow gradient"></figure>
+                </div>
+                <div class="detail__body">
+                  <p class="eyebrow">Art</p>
+                  <h3 class="detail__title">Night Garden</h3>
+                  <p class="detail__price">Price on request</p>
+                  <div class="prose"><p>Black silhouettes of plants against a sunset that never quite ends.</p></div>
+                  <a class="btn" href="mailto:hello@umbriaarts.com?subject=Shop%20inquiry%3A%20Night%20Garden">Ask about this piece ↗</a>
+                </div>
+              </template>
+            </li>
+            <li class="xgrid__item" data-category="objects">
+              <button class="card" type="button" aria-expanded="false">
+                <span class="media media--portrait"><img src="images/sm/shop-beeswax-1.jpg" alt="" loading="lazy"><img class="card__alt" src="images/sm/shop-beeswax-2.jpg" alt="" loading="lazy"></span>
+                <span class="card__meta"><span class="card__title">Sculpture Beeswax Candle</span><span class="card__aside">$40</span></span>
+                <span class="card__sub">Objects · Beeswax</span>
+              </button>
+              <template>
+                <div class="detail__gallery">
+                  <figure class="media"><img src="images/shop-beeswax-2.jpg" srcset="images/sm/shop-beeswax-2.jpg 800w, images/shop-beeswax-2.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Three white stacked beeswax candles on a plinth"></figure>
+                  <figure class="media"><img src="images/sm/shop-beeswax-1.jpg" alt="Close-up of a stacked white beeswax candle"></figure>
+                </div>
+                <div class="detail__body">
+                  <p class="eyebrow">Objects</p>
+                  <h3 class="detail__title">Sculpture Beeswax Candle</h3>
+                  <p class="detail__price">$40</p>
+                  <div class="prose"><p>Stacked, hand-poured beeswax that burns slowly and smells faintly of honey. Each one comes out a little different.</p></div>
+                  <dl class="specs">
+                    <dt>Material</dt><dd>Beeswax, cotton wick</dd>
+                    <dt>Size</dt><dd>Approx. 7 in tall</dd>
+                    <dt>Burn time</dt><dd>About 20 hours</dd>
+                  </dl>
+                  <a class="btn" href="mailto:hello@umbriaarts.com?subject=Shop%20inquiry%3A%20Sculpture%20Beeswax%20Candle">Ask about this piece ↗</a>
+                </div>
+              </template>
+            </li>
+            <li class="xgrid__item" data-category="objects">
+              <button class="card" type="button" aria-expanded="false">
+                <span class="media media--portrait"><img src="images/sm/shop-fruit-candle.jpg" alt="" loading="lazy"></span>
+                <span class="card__meta"><span class="card__title">Fruit Beeswax Candle</span><span class="card__aside">$40</span></span>
+                <span class="card__sub">Objects · Beeswax</span>
+              </button>
+              <template>
+                <div class="detail__gallery detail__gallery--single">
+                  <figure class="media"><img src="images/shop-fruit-candle.jpg" srcset="images/sm/shop-fruit-candle.jpg 800w, images/shop-fruit-candle.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Purple beeswax candle shaped like stacked fruit"></figure>
+                </div>
+                <div class="detail__body">
+                  <p class="eyebrow">Objects</p>
+                  <h3 class="detail__title">Fruit Beeswax Candle</h3>
+                  <p class="detail__price">$40</p>
+                  <div class="prose"><p>A small still life you can light, cast from real fruit in tinted beeswax.</p></div>
+                  <dl class="specs">
+                    <dt>Material</dt><dd>Beeswax, cotton wick</dd>
+                    <dt>Size</dt><dd>Approx. 4 in tall</dd>
+                    <dt>Burn time</dt><dd>About 12 hours</dd>
+                  </dl>
+                  <a class="btn" href="mailto:hello@umbriaarts.com?subject=Shop%20inquiry%3A%20Fruit%20Beeswax%20Candle">Ask about this piece ↗</a>
+                </div>
+              </template>
+            </li>
+            <li class="xgrid__item" data-category="design">
+              <button class="card" type="button" aria-expanded="false">
+                <span class="media media--portrait"><img src="images/sm/shop-argyle.jpg" alt="" loading="lazy"></span>
+                <span class="card__meta"><span class="card__title">Argyle Vest</span><span class="card__aside">On request</span></span>
+                <span class="card__sub">Design · Hand-knit</span>
+              </button>
+              <template>
+                <div class="detail__gallery detail__gallery--single">
+                  <figure class="media"><img src="images/shop-argyle.jpg" srcset="images/sm/shop-argyle.jpg 800w, images/shop-argyle.jpg 1600w" sizes="(max-width: 800px) 100vw, 40vw" alt="Hand-knit argyle vest hanging in warm orange light"></figure>
+                </div>
+                <div class="detail__body">
+                  <p class="eyebrow">Design</p>
+                  <h3 class="detail__title">Argyle Vest</h3>
+                  <p class="detail__price">Price on request</p>
+                  <div class="prose"><p>A hand-knit vest shown like a painting, lit from behind so the stitches glow. One of a kind.</p></div>
+                  <a class="btn" href="mailto:hello@umbriaarts.com?subject=Shop%20inquiry%3A%20Argyle%20Vest">Ask about this piece ↗</a>
+                </div>
+              </template>
+            </li>
+          </ul>
+
+          <section class="shop-more" aria-labelledby="shop-more-title">
+            <h3 class="eyebrow" id="shop-more-title">More in the showroom</h3>
+            <ul class="shop-list">
+              <li data-category="objects"><span class="shop-list__name">Pumice Soap</span><span class="shop-list__maker">Life Research Lab</span><span class="shop-list__price">$40</span></li>
+              <li data-category="objects"><span class="shop-list__name">High &amp; Lonely incense</span><span class="shop-list__maker"></span><span class="shop-list__price">$10</span></li>
+              <li data-category="objects"><span class="shop-list__name">Foxy’s Funk incense</span><span class="shop-list__maker"></span><span class="shop-list__price">$10</span></li>
+              <li data-category="objects"><span class="shop-list__name">Yay for Earth skincare</span><span class="shop-list__maker"></span><span class="shop-list__price">$12</span></li>
+              <li data-category="objects"><span class="shop-list__name">Black Bar Blade</span><span class="shop-list__maker">Manual</span><span class="shop-list__price">$24</span></li>
+              <li data-category="objects"><span class="shop-list__name">Glass</span><span class="shop-list__maker">Xaquixe</span><span class="shop-list__price">$24</span></li>
+              <li data-category="objects"><span class="shop-list__name">Glass Jug</span><span class="shop-list__maker">Xaquixe</span><span class="shop-list__price">$56</span></li>
+              <li data-category="objects"><span class="shop-list__name">Spoons</span><span class="shop-list__maker">Susan Sullivan</span><span class="shop-list__price">$56</span></li>
+              <li data-category="objects"><span class="shop-list__name">Utility Plates</span><span class="shop-list__maker">Manual</span><span class="shop-list__price">$56</span></li>
+              <li data-category="objects"><span class="shop-list__name">Candle Sconce</span><span class="shop-list__maker">Vintage</span><span class="shop-list__price">$80</span></li>
+              <li data-category="design"><span class="shop-list__name">Socks</span><span class="shop-list__maker">Le Bon Shoppe</span><span class="shop-list__price">$16</span></li>
+              <li data-category="design"><span class="shop-list__name">Notebook</span><span class="shop-list__maker">Oima</span><span class="shop-list__price">$44</span></li>
+            </ul>
+            <p class="shop-more__ask">Ask about any piece: <a href="mailto:hello@umbriaarts.com?subject=Shop%20inquiry">hello@umbriaarts.com</a></p>
+          </section>
         </div>
       </section>
 

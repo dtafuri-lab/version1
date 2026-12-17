@@ -415,86 +415,23 @@
   });
   frame.addEventListener("wordchange", closeDetail);
 
-  // --- Shop: filters, sorting and a small cart ---
+  // --- Shop: one category filter across the photo grid and the showroom list, with a running count ---
 
   const shop = frame.querySelector('.page[data-page="shop"]');
   if (shop) {
-    const list = shop.querySelector(".products");
-    const items = [...list.querySelectorAll(".xgrid__item")];
+    const pieces = [...shop.querySelectorAll(".products > .xgrid__item, .shop-list > li")];
+    const more = shop.querySelector(".shop-more");
+    const count = shop.querySelector("[data-count]");
 
     shop.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-filter], [data-sort]");
+      const btn = e.target.closest("[data-filter]");
       if (!btn) return;
       closeDetail();
-      const group = "filter" in btn.dataset ? "[data-filter]" : "[data-sort]";
-      const on = btn.getAttribute("aria-pressed") !== "true";
-      shop.querySelectorAll(group).forEach((b) => b.setAttribute("aria-pressed", b === btn && on));
-
-      const filter = shop.querySelector('[data-filter][aria-pressed="true"]')?.dataset.filter;
-      const sort = shop.querySelector('[data-sort][aria-pressed="true"]')?.dataset.sort;
-      const sign = sort === "asc" ? 1 : -1;
-      const ordered = sort ? [...items].sort((a, b) => sign * (a.dataset.price - b.dataset.price)) : items;
-      for (const item of ordered) {
-        item.hidden = !!filter && item.dataset.category !== filter;
-        list.append(item);
-      }
-    });
-
-    const cart = new Map();
-    const count = shop.querySelector(".cart__count");
-    const cartList = shop.querySelector(".cart-panel__list");
-    const cartTotal = shop.querySelector(".cart-panel__total");
-    const cartEmpty = shop.querySelector(".cart-panel__empty");
-    const cartFull = shop.querySelector(".cart-panel__full");
-
-    function renderCart() {
-      let n = 0;
-      let total = 0;
-      cartList.replaceChildren(
-        ...[...cart].map(([name, { price, qty }]) => {
-          n += qty;
-          total += price * qty;
-          const li = document.createElement("li");
-          const label = document.createElement("span");
-          label.textContent = `${qty} \u00d7 ${name}`;
-          const amount = document.createElement("span");
-          amount.textContent = `$${price * qty}`;
-          const remove = document.createElement("button");
-          remove.type = "button";
-          remove.className = "link-button";
-          remove.dataset.remove = name;
-          remove.textContent = "Remove";
-          li.append(label, amount, remove);
-          return li;
-        })
-      );
-      count.textContent = n;
-      cartTotal.textContent = `$${total}`;
-      cartEmpty.hidden = n > 0;
-      cartFull.hidden = n === 0;
-    }
-
-    shop.addEventListener("click", (e) => {
-      const add = e.target.closest("[data-add]");
-      if (add) {
-        const entry = cart.get(add.dataset.add) ?? { price: Number(add.dataset.price), qty: 0 };
-        entry.qty++;
-        cart.set(add.dataset.add, entry);
-        renderCart();
-        add.textContent = "Added to cart";
-        add.classList.add("is-done");
-        count.animate?.([{ transform: "scale(1.35)" }, { transform: "none" }], { duration: 350, easing: "ease-out" });
-        setTimeout(() => {
-          add.textContent = "Add to cart";
-          add.classList.remove("is-done");
-        }, 1600);
-      }
-      const remove = e.target.closest("[data-remove]");
-      if (remove) {
-        cart.delete(remove.dataset.remove);
-        renderCart();
-      }
-      if (e.target.closest("[data-checkout]")) shop.querySelector(".cart-panel__note").hidden = false;
+      shop.querySelectorAll("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", b === btn));
+      const filter = btn.dataset.filter;
+      for (const piece of pieces) piece.hidden = !!filter && piece.dataset.category !== filter;
+      more.hidden = !more.querySelector(".shop-list > li:not([hidden])");
+      count.textContent = pieces.filter((p) => !p.hidden).length;
     });
   }
 
