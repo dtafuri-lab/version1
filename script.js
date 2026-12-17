@@ -1,13 +1,14 @@
 // Each word's last letter is the next word's first letter, so the chain reads as one word.
 // Each word opens its <section class="page" data-page="word">; tint washes that page's photos.
 const WORDS = [
-  { word: "UMBRIA", tint: "rgba(214, 48, 30, 0.6)" },
-  { word: "ARTS", tint: "rgba(226, 110, 40, 0.55)" },
-  { word: "SHOP", tint: "rgba(200, 60, 90, 0.5)" },
-  { word: "PEOPLE", tint: "rgba(236, 150, 125, 0.6)" },
-  { word: "EVENTS", tint: "rgba(160, 30, 22, 0.6)" },
-  { word: "SPACE", tint: "rgba(210, 140, 70, 0.55)" },
-  { word: "EXHIBITIONS", tint: "rgba(185, 70, 50, 0.55)" },
+  { word: "UMBRIA", tint: "rgba(255, 91, 34, 0.5)" },
+  // soon: stays in the chain but can't be opened until its page launches.
+  { word: "ARTS", tint: "rgba(255, 91, 34, 0.5)", soon: true },
+  { word: "SHOP", tint: "rgba(214, 160, 50, 0.5)" },
+  { word: "PEOPLE", tint: "rgba(226, 130, 120, 0.5)" },
+  { word: "EVENTS", tint: "rgba(170, 34, 18, 0.6)" },
+  { word: "SPACE", tint: "rgba(120, 140, 80, 0.55)" },
+  { word: "EXHIBITIONS", tint: "rgba(80, 104, 136, 0.55)" },
 ];
 
 const CAP_HEIGHT = 0.716; // Arial Black cap height, in em
@@ -25,6 +26,10 @@ const baseTitle = document.title;
 
 const slug = (k) => WORDS[k].word.toLowerCase();
 const viewFor = (k) => frame.querySelector(`.page[data-page="${slug(k)}"]`) ?? frame.querySelector(".page");
+
+const live = (k) => !WORDS[k].soon;
+// A shared letter opens the later of its words, skipping ones that aren't open yet.
+const opens = (i) => letters[i].words.filter(live).pop();
 
 const mod = (a, n) => ((a % n) + n) % n;
 // Firm ease-out: quick start, settles without a long drift.
@@ -95,7 +100,7 @@ function layout() {
       const g = document.createElementNS(NS, "g");
       const rect = document.createElementNS(NS, "rect");
       const text = document.createElementNS(NS, "text");
-      g.setAttribute("class", "ch");
+      g.setAttribute("class", opens(i) === undefined ? "ch is-soon" : "ch");
       g.dataset.i = i;
       rect.setAttribute("x", (-adv[i] * F) / 2);
       rect.setAttribute("y", -B / 2);
@@ -139,12 +144,14 @@ function render() {
 
 function paint() {
   // Only one word is ever lit: hover wins, then the home slideshow's word, then the current page.
-  const lit = hover ? { cls: "is-hover", k: hover } : flash !== null ? { cls: "is-flash", k: [flash] } : { cls: "is-active", k: [active] };
+  // A word lights up with the not-yet-open word after it, so UMBRIA reads as UMBRIARTS.
+  const lights = (k) => (WORDS[k + 1]?.soon ? [k, k + 1] : [k]);
+  const lit = hover ? { cls: "is-hover", k: hover.flatMap(lights) } : flash !== null ? { cls: "is-flash", k: lights(flash) } : { cls: "is-active", k: lights(active) };
   for (const { g, i } of nodes) {
     const { words } = letters[i];
     for (const cls of ["is-active", "is-flash", "is-hover"]) g.classList.toggle(cls, cls === lit.cls && words.some((k) => lit.k.includes(k)));
   }
-  nav.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-current", k === active));
+  nav.querySelectorAll("button").forEach((b) => b.setAttribute("aria-current", Number(b.dataset.k) === active));
 }
 
 function setHover(words) {
@@ -199,13 +206,13 @@ function go(k, dir, push) {
 }
 
 function fromHash() {
-  return WORDS.findIndex((_, k) => slug(k) === location.hash.slice(1).toLowerCase());
+  return WORDS.findIndex((_, k) => live(k) && slug(k) === location.hash.slice(1).toLowerCase());
 }
 
 function snap() {
   let best = 0;
   WORDS.forEach((_, k) => {
-    if (Math.abs(target(k, 0) - pos) < Math.abs(target(best, 0) - pos)) best = k;
+    if (live(k) && Math.abs(target(k, 0) - pos) < Math.abs(target(best, 0) - pos)) best = k;
   });
   go(best, 0, false);
 }
@@ -244,9 +251,8 @@ function relayout() {
 svg.addEventListener("pointerover", (e) => {
   if (e.pointerType !== "mouse") return;
   const g = e.target.closest(".ch");
-  // A shared letter lights only the word a click on it opens (the later one).
-  const words = g ? letters[g.dataset.i].words : null;
-  setHover(words ? [words[words.length - 1]] : null);
+  const k = g ? opens(g.dataset.i) : undefined;
+  setHover(k === undefined ? null : [k]);
 });
 
 svg.addEventListener("pointerout", (e) => {
@@ -255,16 +261,15 @@ svg.addEventListener("pointerout", (e) => {
 
 svg.addEventListener("click", (e) => {
   const g = e.target.closest(".ch");
-  if (!g) return;
-  const { words } = letters[g.dataset.i];
-  go(words[words.length - 1], 1, true);
+  const k = g ? opens(g.dataset.i) : undefined;
+  if (k !== undefined) go(k, 1, true);
 });
 
 // In-page links to another word, e.g. <a href="#shop" data-go="shop">.
 frame.addEventListener("click", (e) => {
   const link = e.target.closest("[data-go]");
   if (!link) return;
-  const k = WORDS.findIndex((_, i) => slug(i) === link.dataset.go);
+  const k = WORDS.findIndex((_, i) => live(i) && slug(i) === link.dataset.go);
   if (k < 0) return;
   e.preventDefault();
   go(k, 1, true);
@@ -317,13 +322,13 @@ addEventListener("keydown", (e) => {
   if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
   if (e.target.closest?.("input, textarea, select, [contenteditable], dialog")) return;
   const n = WORDS.length;
-  if (e.key === "ArrowRight") {
-    e.preventDefault();
-    go((active + 1) % n, 1, false);
-  } else if (e.key === "ArrowLeft") {
-    e.preventDefault();
-    go((active + n - 1) % n, -1, false);
-  }
+  const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+  if (!dir) return;
+  e.preventDefault();
+  let k = active;
+  do k = mod(k + dir, n);
+  while (!live(k));
+  go(k, dir, false);
 });
 
 addEventListener("popstate", () => {
@@ -333,9 +338,11 @@ addEventListener("popstate", () => {
 });
 
 WORDS.forEach(({ word }, k) => {
+  if (!live(k)) return;
   const li = document.createElement("li");
   const btn = document.createElement("button");
   btn.type = "button";
+  btn.dataset.k = k;
   btn.textContent = word;
   btn.addEventListener("click", () => go(k, 1, true));
   btn.addEventListener("focus", () => setHover([k]));

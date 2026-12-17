@@ -55,6 +55,121 @@
     frame.querySelectorAll('.site-footer [data-toggle][aria-expanded="true"]').forEach((b) => setOpen(b, false));
   });
 
+  // <button data-open="id"> opens that expander (and scrolls to it) from elsewhere on the page.
+  frame.addEventListener("click", (e) => {
+    const trigger = e.target.closest("[data-open]");
+    if (!trigger) return;
+    const btn = frame.querySelector(`[data-toggle][aria-controls="${trigger.dataset.open}"]`);
+    if (!btn) return;
+    setOpen(btn, true);
+    reveal(btn.closest("section") ?? btn, 50);
+  });
+
+  // --- Events calendar: dated items are split into Upcoming / Past by today's date and grouped by month ---
+
+  const calendar = frame.querySelector("[data-calendar]");
+  if (calendar) {
+    const DAY = 864e5;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const parse = (iso) => {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    };
+    const fmt = (date, opts) => date.toLocaleDateString("en-US", opts);
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const ymd = (d) => iso(d).replaceAll("-", "");
+    const esc = (s) => s.replace(/[\\;,]/g, (c) => `\\${c}`);
+
+    // All-day .ics file so the event can be added to any calendar app.
+    function ics(title, date) {
+      const end = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+      const body = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Umbria Arts//Events//EN", "BEGIN:VEVENT",
+        `UID:${ymd(date)}-${title.replace(/\W+/g, "")}@umbriaarts`, `DTSTAMP:${ymd(today)}T000000Z`,
+        `DTSTART;VALUE=DATE:${ymd(date)}`, `DTEND;VALUE=DATE:${ymd(end)}`,
+        `SUMMARY:${esc(title)}`, "LOCATION:Umbria Arts\\, 5100 Umbria Street\\, Philadelphia PA 19128",
+        "END:VEVENT", "END:VCALENDAR",
+      ].join("\r\n");
+      return `data:text/calendar;charset=utf-8,${encodeURIComponent(body)}`;
+    }
+
+    function relative(date) {
+      const days = Math.round((date - today) / DAY);
+      if (days === 0) return "Today";
+      if (days === 1) return "Tomorrow";
+      if (days < 14) return `In ${days} days`;
+      return fmt(date, { weekday: "long" });
+    }
+
+    const events = [...calendar.querySelectorAll(".calendar__source li")].map((li) => ({
+      title: li.textContent.trim(),
+      date: parse(li.dataset.date),
+    }));
+    const upcoming = events.filter((e) => e.date >= today).sort((a, b) => a.date - b.date);
+    const past = events.filter((e) => e.date < today).sort((a, b) => b.date - a.date);
+
+    function render(panel, list, isUpcoming) {
+      panel.classList.toggle("calendar__panel--past", !isUpcoming);
+      let month = null;
+      let ol = null;
+      list.forEach((ev, n) => {
+        const key = fmt(ev.date, { month: "long", year: "numeric" });
+        if (key !== month) {
+          month = key;
+          const group = document.createElement("section");
+          group.className = "cal-month";
+          group.innerHTML = `<h4 class="cal-month__name"></h4><ol class="cal-list"></ol>`;
+          group.firstChild.textContent = key;
+          ol = group.lastChild;
+          panel.append(group);
+        }
+        const li = document.createElement("li");
+        li.className = `cal-item${isUpcoming && n === 0 ? " is-next" : ""}`;
+        li.innerHTML = `<time class="cal-item__date"><span class="cal-item__day"></span><span class="cal-item__dow"></span></time><div><h5 class="cal-item__title"></h5><p class="cal-item__meta"></p></div>`;
+        li.querySelector("time").dateTime = iso(ev.date);
+        li.querySelector(".cal-item__day").textContent = ev.date.getDate();
+        li.querySelector(".cal-item__dow").textContent = fmt(ev.date, { weekday: "short" });
+        li.querySelector(".cal-item__title").textContent = ev.title;
+        li.querySelector(".cal-item__meta").textContent = isUpcoming ? (n === 0 ? `Next · ${relative(ev.date)}` : relative(ev.date)) : fmt(ev.date, { month: "short", year: "numeric" });
+        if (isUpcoming) {
+          const add = Object.assign(document.createElement("a"), { className: "cal-item__add", href: ics(ev.title, ev.date), textContent: "+ Calendar" });
+          add.download = `${ev.title.replace(/[^\w]+/g, "-").toLowerCase()}.ics`;
+          add.setAttribute("aria-label", `Add ${ev.title} to your calendar`);
+          li.append(add);
+        }
+        ol.append(li);
+      });
+      if (!list.length) panel.innerHTML = `<p class="cal-empty prose">${isUpcoming ? "New dates are on the way. Check back soon or sign up below." : "Nothing here yet."}</p>`;
+    }
+
+    const tabs = [...calendar.querySelectorAll('[role="tab"]')];
+    const panels = tabs.map((t) => document.getElementById(t.getAttribute("aria-controls")));
+    render(panels[0], upcoming, true);
+    render(panels[1], past, false);
+    tabs[0].querySelector(".calendar__count").textContent = upcoming.length;
+    tabs[1].querySelector(".calendar__count").textContent = past.length;
+    calendar.querySelector(".calendar__today").textContent = `Today · ${fmt(today, { weekday: "short", month: "short", day: "numeric" })}`;
+
+    function select(i, focus) {
+      tabs.forEach((t, j) => {
+        t.setAttribute("aria-selected", i === j);
+        t.tabIndex = i === j ? 0 : -1;
+        panels[j].hidden = i !== j;
+      });
+      if (focus) tabs[i].focus();
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(i, false));
+      t.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        e.stopPropagation();
+        select((i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length, true);
+      });
+    });
+  }
+
   // --- Black-and-white palette: the dot in every footer toggles it; remembered between visits ---
 
   const BW_KEY = "umbria-bw";
@@ -89,22 +204,22 @@
   // --- Home: every cell always holds a photo; one at a time slides/fades to a new one ---
   // while the chain lights up the word it belongs to.
 
-  const FLICKER = {
-    umbria: ["gallery-wide", "showroom", "lumberyard-night", "gallery-bench", "dancing-bw", "arrivals", "red-corridor", "lumber-detail"],
-    arts: ["wood-relief-3", "ceramic-checkered", "candle-sculpture", "painting-trees", "paper-boulder", "knit-vest"],
-    shop: ["candle-fruit", "candles-plinth", "ceramics-table", "forest-cylinders", "ceramic-patterned"],
-    people: ["portrait-helmet", "reading-room", "portrait-pair", "garden-friends", "studio-cat", "zine-reader"],
-    events: ["dancefloor", "synth-red", "dj-red", "red-dance", "forest-firepit", "yard-crowd"],
-    space: ["lighting", "forest-overlook", "lumber-stacks", "logs-dusk", "beam-texture", "forest-gathering"],
-    exhibitions: ["projectors", "crt-orange", "up-south-1", "warehouse-red", "screen-grid", "wood-relief"],
-  };
+  // Photos come from Photography/<Category>, copied to images/sm/home/<category>-NN.jpg.
+  // UMBRIA has none of its own, so it shows a mix of every category.
+  const HOME_PHOTOS = { shop: 13, people: 36, events: 23, space: 19, exhibitions: 5 };
+  const FLICKER = { umbria: [], arts: [] };
+  for (const [name, n] of Object.entries(HOME_PHOTOS)) {
+    FLICKER[name] = Array.from({ length: n }, (_, i) => `home/${name}-${String(i + 1).padStart(2, "0")}`);
+  }
   const TICK_MS = reduceMotion.matches ? 2600 : 1700;
   const TICKS_PER_WORD = 3;
   const FADE_MS = 1400;
+  const WAVE_MS = reduceMotion.matches ? 0 : 110;
 
   const flicker = frame.querySelector(".flicker");
   if (flicker) {
     const order = WORDS.map(({ word }) => word.toLowerCase());
+    const liveWords = WORDS.flatMap(({ soon }, k) => (soon ? [] : [k]));
     const src = (photo) => `images/sm/${photo}.jpg`;
     // Grid cells are placed in styles.css (.flicker__slot:nth-child)
     const slots = Array.from({ length: 7 }, () => {
@@ -139,26 +254,29 @@
     let timer = 0;
 
     // Best photo for this cell: not already on screen, close in shape, not shown recently.
-    // Photos from the current word win unless another word has a much better fit.
-    function pick(slot, k) {
+    // Strict: stay inside the current word's photos while it has any left.
+    function pick(slot, k, strict) {
       const taken = new Set(slots.filter((s) => s !== slot).map((s) => s.dataset.photo));
       const cell = slot.clientWidth / Math.max(1, slot.clientHeight);
       const now = performance.now();
-      let best = null;
-      order.forEach((name, j) => {
-        for (const photo of FLICKER[name]) {
-          if (taken.has(photo) || broken.has(photo) || photo === slot.dataset.photo) continue;
-          const fit = ratio[photo] ? Math.abs(Math.log(ratio[photo] / cell)) : 0.6;
-          const recent = now - (lastShown[photo] ?? -Infinity) < TICK_MS * 8 ? 0.5 : 0;
-          const score = fit + recent + (j === k ? 0 : 0.35) + Math.random() * 0.15;
-          if (!best || score < best.score) best = { photo, name, score };
+      const scan = (names) => {
+        let best = null;
+        for (const name of names) {
+          for (const photo of FLICKER[name]) {
+            if (taken.has(photo) || broken.has(photo) || photo === slot.dataset.photo) continue;
+            const fit = ratio[photo] ? Math.abs(Math.log(ratio[photo] / cell)) : 0.6;
+            const recent = now - (lastShown[photo] ?? -Infinity) < TICK_MS * 8 ? 0.5 : 0;
+            const score = fit + recent + (name === order[k] ? 0 : 0.35) + Math.random() * 0.15;
+            if (!best || score < best.score) best = { photo, name, score };
+          }
         }
-      });
-      return best;
+        return best;
+      };
+      return (strict && scan([order[k]])) || scan(order);
     }
 
     function show(slot, k) {
-      const choice = pick(slot, k);
+      const choice = pick(slot, k, true);
       if (!choice) return;
       const { photo, name } = choice;
       slot.dataset.photo = photo;
@@ -180,15 +298,23 @@
         });
     }
 
+    let wave = [];
+
     function step() {
+      const cells = visibleSlots();
       if (tick % TICKS_PER_WORD === 0) {
-        wordIndex = (tick / TICKS_PER_WORD) % order.length;
+        wordIndex = liveWords[(tick / TICKS_PER_WORD) % liveWords.length];
         setFlash(wordIndex);
+        // New category: sweep a new photo into every cell so the change reads at a glance.
+        const k = wordIndex;
+        wave = cells.map((s, n) => setTimeout(() => show(s, k), n * WAVE_MS));
+        lastSlot = null;
+      } else {
+        const others = cells.filter((s) => s !== lastSlot);
+        const stale = others.filter((s) => s.dataset.word !== order[wordIndex]);
+        lastSlot = random(stale.length ? stale : others);
+        show(lastSlot, wordIndex);
       }
-      const cells = visibleSlots().filter((s) => s !== lastSlot);
-      const stale = cells.filter((s) => s.dataset.word !== order[wordIndex]);
-      lastSlot = random(stale.length ? stale : cells);
-      show(lastSlot, wordIndex);
       tick++;
     }
 
@@ -201,6 +327,7 @@
 
     function stop() {
       clearInterval(timer);
+      wave.forEach(clearTimeout);
       timer = 0;
       setFlash(null);
     }
@@ -424,15 +551,16 @@
     }
   });
 
-  // --- Newsletter card: slides in at the bottom corner once, after a while or a few pages; reopened from the footer ---
+  // --- Newsletter card: opens on the homepage once per visit (until subscribed); reopened from the footer ---
 
   const popup = document.getElementById("newsletter");
   const KEY = "umbria-newsletter";
-  let pagesSeen = 0;
+  let dismissed = false;
+  let homeTimer = 0;
 
   function openPopup(force) {
     if (!popup || popup.open) return;
-    if (!force && store.get(KEY)) return;
+    if (!force && (dismissed || store.get(KEY) === "subscribed")) return;
     if (!force && document.activeElement?.matches("input, textarea, select")) {
       setTimeout(() => openPopup(false), 10000);
       return;
@@ -447,10 +575,13 @@
   }
 
   if (popup) {
-    setTimeout(() => openPopup(false), 20000);
-    frame.addEventListener("wordchange", () => {
-      if (++pagesSeen === 3) openPopup(false);
-    });
+    const onHome = () => frame.querySelector(".page.is-current")?.dataset.page === "umbria";
+    const scheduleHome = () => {
+      clearTimeout(homeTimer);
+      if (onHome()) homeTimer = setTimeout(() => onHome() && openPopup(false), 2500);
+    };
+    scheduleHome();
+    frame.addEventListener("wordchange", scheduleHome);
     document.addEventListener("click", (e) => {
       if (e.target.closest("[data-newsletter]")) openPopup(true);
     });
@@ -458,7 +589,7 @@
       if (e.key === "Escape" && popup.open) popup.close();
     });
     popup.addEventListener("close", () => {
-      if (!store.get(KEY)) store.set(KEY, "dismissed");
+      dismissed = true;
     });
     popup.addEventListener("sent", () => {
       store.set(KEY, "subscribed");
