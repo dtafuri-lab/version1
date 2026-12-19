@@ -1,14 +1,14 @@
 // Each word's last letter is the next word's first letter, so the chain reads as one word.
-// Each word opens its <section class="page" data-page="word">; tint washes that page's photos.
+// Each word opens its <section class="page" data-page="word">.
 const WORDS = [
-  { word: "UMBRIA", tint: "rgba(255, 91, 34, 0.5)" },
+  { word: "UMBRIA" },
   // soon: stays in the chain but can't be opened until its page launches.
-  { word: "ARTS", tint: "rgba(255, 91, 34, 0.5)", soon: true },
-  { word: "SHOP", tint: "rgba(214, 160, 50, 0.5)" },
-  { word: "PEOPLE", tint: "rgba(226, 130, 120, 0.5)" },
-  { word: "EVENTS", tint: "rgba(170, 34, 18, 0.6)" },
-  { word: "SPACE", tint: "rgba(120, 140, 80, 0.55)" },
-  { word: "EXHIBITIONS", tint: "rgba(80, 104, 136, 0.55)" },
+  { word: "ARTS", soon: true },
+  { word: "SHOP" },
+  { word: "PEOPLE" },
+  { word: "EVENTS" },
+  { word: "SPACE" },
+  { word: "EXHIBITIONS" },
 ];
 
 const CAP_HEIGHT = 0.716; // Arial Black cap height, in em
@@ -166,21 +166,29 @@ function setFlash(k) {
   paint();
 }
 
-function setActive(k) {
+function setActive(k, dir = 1) {
   if (k === active) return;
   active = k;
   paint();
-  frame.style.setProperty("--tint", WORDS[k].tint);
-  showView(viewFor(k));
+  showView(viewFor(k), dir);
   const name = WORDS[k].word;
   document.title = k === 0 ? baseTitle : `${name[0]}${name.slice(1).toLowerCase()} — Umbria Arts`;
   frame.dispatchEvent(new CustomEvent("wordchange", { detail: { word: slug(k) } }));
 }
 
-function showView(view) {
+// The old page drifts out against the chain while the new one's blocks flow in with it (styles.css).
+const LEAVE_MS = 400;
+function showView(view, dir) {
   const current = frame.querySelector(".view.is-current");
   if (view === current) return;
-  current?.classList.remove("is-current");
+  frame.style.setProperty("--dir", dir < 0 ? -1 : 1);
+  if (current) {
+    current.classList.replace("is-current", "is-leaving");
+    clearTimeout(current.leaving);
+    current.leaving = setTimeout(() => current.classList.remove("is-leaving"), LEAVE_MS);
+  }
+  clearTimeout(view.leaving);
+  view.classList.remove("is-leaving");
   view.scrollTop = 0;
   view.classList.add("is-current");
 }
@@ -193,14 +201,14 @@ function target(k, dir) {
   return base + turns * cycle;
 }
 
-function select(k, dir) {
+function select(k, dir, viewDir = dir) {
   tweenTo(target(k, dir));
-  setActive(k);
+  setActive(k, viewDir);
 }
 
 // Like select(), but also records the word in the URL (#shop, #events, ...).
-function go(k, dir, push) {
-  select(k, dir);
+function go(k, dir, push, viewDir = dir) {
+  select(k, dir, viewDir);
   const url = k === 0 ? location.pathname + location.search : `#${slug(k)}`;
   history[push ? "pushState" : "replaceState"](null, "", url);
 }
@@ -214,7 +222,7 @@ function snap() {
   WORDS.forEach((_, k) => {
     if (live(k) && Math.abs(target(k, 0) - pos) < Math.abs(target(best, 0) - pos)) best = k;
   });
-  go(best, 0, false);
+  go(best, 0, false, Math.sign(target(best, 0) - target(active, 0)));
 }
 
 function tweenTo(to) {

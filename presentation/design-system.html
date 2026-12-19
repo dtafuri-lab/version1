@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Umbria Arts — The Chain: Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Azeret+Mono:wght@400&family=Barlow:wght@400;500;600&display=swap">
+  <!-- The deck uses the website's own tokens, keyframes and components, so it can't drift from the site -->
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    .ds-deck {
+      --dir: 1;
+      position: fixed;
+      inset: 0;
+      color: var(--cream);
+      font-family: var(--font-text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ds-deck a {
+      color: inherit;
+    }
+
+    .ds-deck a.btn {
+      color: var(--frame);
+      text-decoration: none;
+    }
+
+    .ds-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 2;
+      height: 3px;
+      background: var(--accent);
+      transition: width 0.6s var(--ease-out);
+    }
+
+    /* ---------- Slides: same page change as the website ---------- */
+
+    .ds-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(24px, 4vh, 48px);
+      padding: clamp(28px, 5vh, 64px) clamp(24px, 5vw, 80px) 96px;
+      overflow-y: auto;
+      visibility: hidden;
+      container-type: inline-size;
+      scrollbar-width: thin;
+      scrollbar-color: var(--ink) transparent;
+    }
+
+    .ds-slide.is-current {
+      visibility: visible;
+    }
+
+    .ds-slide.is-current > * {
+      animation: view-flow 0.9s var(--ease-out) 0.1s backwards;
+    }
+
+    .ds-slide.is-current > :nth-child(2) { animation-delay: 0.18s; }
+    .ds-slide.is-current > :nth-child(n + 3) { animation-delay: 0.26s; }
+
+    .ds-slide.is-leaving {
+      visibility: visible;
+      pointer-events: none;
+      animation: view-out 0.4s ease forwards;
+    }
+
+    .ds-head {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .ds-title {
+      max-width: 20ch;
+      font-family: var(--font-display);
+      font-size: clamp(30px, 5cqi, 80px);
+      font-weight: normal;
+      line-height: 0.92;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      text-wrap: balance;
+      color: var(--ink-active);
+    }
+
+    .ds-intro {
+      max-width: 52ch;
+      font-size: clamp(17px, 1.7cqi, 24px);
+      font-weight: 500;
+      line-height: 1.3;
+      text-wrap: pretty;
+    }
+
+    .ds-cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: var(--pad) calc(var(--pad) * 1.5);
+    }
+
+    .ds-cols h3 {
+      margin-bottom: 0.6rem;
+    }
+
+    .ds-note {
+      font-family: var(--font-mono);
+      font-size: var(--fs-meta);
+      line-height: 1.7;
+      color: var(--cream-dim);
+    }
+
+    .ds-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: calc(var(--pad) * 1.5);
+      align-items: start;
+    }
+
+    @container (max-width: 860px) {
+      .ds-split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* ---------- 01 Cover: the chain as a block of type ---------- */
+
+    .ds-cover {
+      justify-content: space-between;
+    }
+
+    .ds-mark {
+      font-family: var(--font-display);
+      font-size: 10.6cqi;
+      line-height: 0.8;
+      letter-spacing: -0.02em;
+      word-break: break-all;
+      color: var(--ink);
+    }
+
+    .ds-mark .is-lit {
+      color: var(--ink-active);
+    }
+
+    /* ---------- 02 The rule: words above and below the letters they share ---------- */
+
+    .ds-rule {
+      display: grid;
+      grid-template-columns: repeat(var(--n), auto);
+      justify-content: start;
+      row-gap: 0.5rem;
+      overflow-x: auto;
+      font-size: clamp(18px, 3.2cqi, 54px);
+    }
+
+    .ds-rule__ch {
+      grid-row: 2;
+      font-family: var(--font-display);
+      line-height: 1;
+      text-align: center;
+      color: var(--ink);
+    }
+
+    .ds-rule__ch.is-joint {
+      color: var(--accent);
+    }
+
+    .ds-rule__word {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .ds-rule__word--up {
+      grid-row: 1;
+      align-self: end;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .ds-rule__word--down {
+      grid-row: 3;
+      padding-top: 0.4rem;
+      border-top: 2px solid var(--ink);
+    }
+
+    .ds-rule__word--up.is-soon {
+      border-bottom-style: dashed;
+    }
+
+    .ds-rule__word--down.is-soon {
+      border-top-style: dashed;
+    }
+
+    .ds-rule__word.is-soon {
+      opacity: 0.7;
+    }
+
+    .ds-states {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 2rem;
+    }
+
+    .ds-state {
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .ds-state b {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: normal;
+      line-height: 1;
+    }
+
+    /* ---------- 03 Frame: the live site, scaled ---------- */
+
+    .ds-live {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: var(--frame);
+      outline: 1px solid var(--line);
+    }
+
+    .ds-live iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1280px;
+      height: 800px;
+      border: 0;
+      transform: scale(var(--s, 0.5));
+      transform-origin: 0 0;
+    }
+
+    .ds-slide .specs--wide dd {
+      font-family: var(--font-mono);
+      font-size: var(--fs-meta);
+      color: var(--cream-dim);
+    }
+
+    /* ---------- 04 Colour ---------- */
+
+    .ds-swatches {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+      gap: 28px var(--gap);
+    }
+
+    .ds-swatch {
+      display: grid;
+      gap: 0.35rem;
+      align-content: start;
+    }
+
+    .ds-swatch__chip {
+      aspect-ratio: 4 / 3;
+      margin-bottom: 0.5rem;
+      background: var(--c);
+      outline: 1px solid var(--line);
+      outline-offset: -1px;
+    }
+
+    .ds-swatch strong {
+      font-weight: 500;
+    }
+
+    /* ---------- 05 Type ---------- */
+
+    .ds-voice {
+      display: grid;
+      gap: 0.9rem;
+      align-content: start;
+      padding-top: 1rem;
+      border-top: 1px solid var(--ink);
+    }
+
+    .ds-voice__sample--display {
+      font-family: var(--font-display);
+      font-size: clamp(48px, 7cqi, 110px);
+      line-height: 0.85;
+      letter-spacing: -0.02em;
+      color: var(--ink-active);
+    }
+
+    .ds-scale {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 1rem 2.4rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .ds-scale li {
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    /* ---------- 06 Components ---------- */
+
+    .ds-parts {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+      gap: var(--gap);
+    }
+
+    .ds-part {
+      display: grid;
+      gap: 1rem;
+      align-content: start;
+      justify-items: start;
+      padding: 18px 0 8px;
+      border-top: 1px solid var(--ink);
+    }
+
+    .ds-part--paper {
+      --error: var(--error-on-light);
+      padding: 18px;
+      border-top: 0;
+      background: var(--paper);
+      color: var(--frame);
+      color-scheme: light;
+    }
+
+    .ds-part--paper .eyebrow {
+      color: inherit;
+      opacity: 0.6;
+    }
+
+    .ds-part > :is(.cal-list, .field) {
+      justify-self: stretch;
+    }
+
+    .ds-part--wide {
+      grid-column: 1 / -1;
+    }
+
+    .ds-part .cal-item__add:hover {
+      border-color: var(--accent);
+    }
+
+    .ds-part .media--type {
+      width: min(100%, 240px);
+      aspect-ratio: 3 / 2;
+    }
+
+    .ds-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      justify-self: stretch;
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font-family: var(--font-display);
+      font-size: 20px;
+      text-align: left;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .ds-toggle[aria-expanded="true"] {
+      color: var(--ink);
+    }
+
+    .ds-part .expander {
+      justify-self: stretch;
+    }
+
+    /* ---------- 07 Motion: a page change you can replay ---------- */
+
+    .ds-demo {
+      display: grid;
+      gap: var(--gap);
+      padding: var(--gap);
+      overflow: hidden;
+      background: rgba(201, 181, 150, 0.07);
+      outline: 1px solid var(--line);
+    }
+
+    .ds-demo__chain {
+      font-family: var(--font-display);
+      font-size: 34px;
+      line-height: 1;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .ds-demo__chain .is-lit {
+      color: var(--ink-active);
+    }
+
+    .ds-demo__block {
+      height: 56px;
+      background: var(--ink);
+    }
+
+    .ds-demo__block:nth-child(3) { width: 70%; height: 120px; background: var(--placeholder); }
+    .ds-demo__block:nth-child(4) { width: 45%; height: 24px; }
+
+    .ds-demo.is-playing .ds-demo__chain {
+      animation: ds-chain 0.9s cubic-bezier(0.33, 1, 0.68, 1) backwards;
+    }
+
+    .ds-demo.is-playing .ds-demo__block {
+      animation: view-flow 0.9s var(--ease-out) 0.15s backwards;
+    }
+
+    .ds-demo.is-playing .ds-demo__block:nth-child(3) { animation-delay: 0.23s; }
+    .ds-demo.is-playing .ds-demo__block:nth-child(4) { animation-delay: 0.31s; }
+
+    @keyframes ds-chain {
+      from {
+        transform: translateX(calc(var(--dir) * 5em));
+      }
+    }
+
+    .ds-demo-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    /* ---------- 08 Adjustments ---------- */
+
+    .ds-changes {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+      gap: 0 calc(var(--pad) * 1.5);
+      counter-reset: change;
+    }
+
+    .ds-changes li {
+      display: grid;
+      grid-template-columns: 2.2em minmax(0, 1fr);
+      gap: 0.2rem 0.6rem;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--line);
+      counter-increment: change;
+    }
+
+    .ds-changes li::before {
+      content: counter(change, decimal-leading-zero);
+      grid-row: span 2;
+      font-family: var(--font-mono);
+      font-size: var(--fs-label);
+      line-height: 1.9;
+      color: var(--accent);
+    }
+
+    .ds-changes strong {
+      font-weight: 500;
+    }
+
+    /* ---------- Bottom bar ---------- */
+
+    .ds-bar {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem 1.2rem;
+      padding: 12px clamp(24px, 5vw, 80px);
+      background: linear-gradient(transparent, var(--frame) 40%);
+      font-family: var(--font-mono);
+      font-size: var(--fs-label);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .ds-bar__nav {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .ds-bar__count {
+      min-width: 6ch;
+      text-align: center;
+    }
+
+    .ds-bar :is(button, a) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 0.9em;
+      border: 1px solid var(--line);
+      background: none;
+      color: var(--cream);
+      font: inherit;
+      letter-spacing: inherit;
+      text-decoration: none;
+      text-transform: inherit;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .ds-bar :is(button, a):hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ds-slide.is-current > *,
+      .ds-demo.is-playing * {
+        animation: none;
+      }
+
+      .ds-slide.is-leaving {
+        visibility: hidden;
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="ds-deck" id="deck" aria-roledescription="slide deck">
+    <div class="ds-progress" id="progress" aria-hidden="true"></div>
+
+    <!-- 01 -->
+    <section class="ds-slide ds-cover" aria-roledescription="slide" aria-label="Cover">
+      <header class="ds-head">
+        <p class="eyebrow">Umbria Arts · Design system · 2026</p>
+      </header>
+      <p class="ds-mark" data-chain="mark" aria-label="UMBRIARTSHOPEOPLEVENTSPACEXHIBITIONS"></p>
+      <p class="ds-intro">The Chain: one continuous word that is the logo, the navigation and the frame of the website.</p>
+    </section>
+
+    <!-- 02 -->
+    <section class="ds-slide" aria-roledescription="slide" aria-label="The rule">
+      <header class="ds-head">
+        <p class="eyebrow">02 · The rule</p>
+        <h2 class="ds-title">One word, seven words</h2>
+      </header>
+      <div class="ds-rule" data-chain="rule" aria-hidden="true"></div>
+      <div class="ds-cols">
+        <div>
+          <h3 class="eyebrow">Joints</h3>
+          <p class="ds-note">Each word starts with the last letter of the one before. The shared letter belongs to both words; clicking it opens the later one.</p>
+        </div>
+        <div>
+          <h3 class="eyebrow">Pages</h3>
+          <p class="ds-note">Every word is a page and an address (#shop, #events). ARTS stays in the chain but is closed until it launches, and lights up with UMBRIA so home reads UMBRIARTS.</p>
+        </div>
+        <div>
+          <h3 class="eyebrow">States</h3>
+          <div class="ds-states">
+            <span class="ds-state"><b style="color: var(--ink)">A</b><span class="eyebrow">Rest</span></span>
+            <span class="ds-state"><b style="color: var(--ink-active)">A</b><span class="eyebrow">Current</span></span>
+            <span class="ds-state"><b style="color: var(--accent)">A</b><span class="eyebrow">Hover · flash</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section class="ds-slide" aria-roledescription="slide" aria-label="The frame">
+      <header class="ds-head">
+        <p class="eyebrow">03 · The frame</p>
+        <h2 class="ds-title">The chain is the frame</h2>
+      </header>
+      <div class="ds-split">
+        <div class="ds-live" id="live">
+          <iframe src="../index.html#shop" title="The Umbria Arts website, live" tabindex="-1"></iframe>
+        </div>
+        <dl class="specs specs--wide">
+          <dt>Band</dt>
+          <dd>6.6% of the width, 28–130 px, narrowed until the chain reads through SPACE.</dd>
+          <dt>Letters</dt>
+          <dd>Cap height is 88% of the band. Arial Black, −0.02 em tracking.</dd>
+          <dt>Path</dt>
+          <dd>Along the top, round the corner, down the right. The current word always starts at the left edge.</dd>
+          <dt>Stage</dt>
+          <dd>Pages live inside the bands and never sit under the chain.</dd>
+          <dt>Moving</dt>
+          <dd>Click a letter, use ← →, or scroll outside a page. The chain snaps to the nearest word.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section class="ds-slide" aria-roledescription="slide" aria-label="Colour">
+      <header class="ds-head">
+        <p class="eyebrow">04 · Colour</p>
+        <h2 class="ds-title">Charred timber, sawdust, paper, one orange</h2>
+      </header>
+      <ul class="ds-swatches">
+        <li class="ds-swatch" style="--c: var(--frame)"><span class="ds-swatch__chip"></span><strong>Frame</strong><span class="eyebrow" data-token="--frame"></span><span class="ds-note">Background. The yard at night.</span></li>
+        <li class="ds-swatch" style="--c: var(--ink)"><span class="ds-swatch__chip"></span><strong>Ink</strong><span class="eyebrow" data-token="--ink"></span><span class="ds-note">Chain at rest, labels, prices.</span></li>
+        <li class="ds-swatch" style="--c: var(--ink-active)"><span class="ds-swatch__chip"></span><strong>Ink active</strong><span class="eyebrow" data-token="--ink-active"></span><span class="ds-note">Current word, statements.</span></li>
+        <li class="ds-swatch" style="--c: var(--cream)"><span class="ds-swatch__chip"></span><strong>Cream</strong><span class="eyebrow" data-token="--cream"></span><span class="ds-note">Text on dark; 70% for secondary.</span></li>
+        <li class="ds-swatch" style="--c: var(--paper)"><span class="ds-swatch__chip"></span><strong>Paper</strong><span class="eyebrow" data-token="--paper"></span><span class="ds-note">Where you act: hero card, booking, footer.</span></li>
+        <li class="ds-swatch" style="--c: var(--accent)"><span class="ds-swatch__chip"></span><strong>Accent</strong><span class="eyebrow" data-token="--accent"></span><span class="ds-note">The only accent: hover, flash, active filter, On view.</span></li>
+      </ul>
+      <div class="ds-cols">
+        <p class="ds-note">Dark for looking, paper for doing: forms and the footer sit on paper.</p>
+        <p class="ds-note">Orange means live or pointed at. It is never decoration.</p>
+        <p class="ds-note">The dot in every footer turns the whole site black and white, remembered per visitor.</p>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section class="ds-slide" aria-roledescription="slide" aria-label="Type">
+      <header class="ds-head">
+        <p class="eyebrow">05 · Type</p>
+        <h2 class="ds-title">Three voices</h2>
+      </header>
+      <div class="ds-cols">
+        <div class="ds-voice">
+          <p class="eyebrow">Display · Arial Black / Archivo Black</p>
+          <p class="ds-voice__sample--display">SHOP</p>
+          <p class="ds-note">Uppercase, tight. The chain, titles, filters, names in details.</p>
+        </div>
+        <div class="ds-voice">
+          <p class="eyebrow">Text · Barlow 400–600</p>
+          <p class="lede">A considered selection of art, objects, books, and design from our showroom.</p>
+          <p class="ds-note">Ledes, event titles, inputs.</p>
+        </div>
+        <div class="ds-voice">
+          <p class="eyebrow">Mono · Azeret Mono</p>
+          <p class="prose">Situated within Philadelphia’s only reclaimed wood lumberyard, the space features an open, flexible layout.</p>
+          <p class="ds-note">Prose, labels, meta, prices.</p>
+        </div>
+      </div>
+      <ul class="ds-scale">
+        <li><span class="eyebrow">Label</span><span class="eyebrow" style="color: var(--cream)">12 px · On view</span></li>
+        <li><span class="eyebrow">Meta · prose</span><span class="ds-note" style="color: var(--cream)">14 px · $40</span></li>
+        <li><span class="eyebrow">Body</span><span style="font-size: var(--fs-body)">16 px · Argyle Vest</span></li>
+        <li><span class="eyebrow">Lede</span><span style="font-size: 26px; font-weight: 500">20–30 px</span></li>
+        <li><span class="eyebrow">Title</span><span style="font: 44px/1 var(--font-display)">28–48</span></li>
+      </ul>
+    </section>
+
+    <!-- 06 -->
+    <section class="ds-slide" aria-roledescription="slide" aria-label="Components">
+      <header class="ds-head">
+        <p class="eyebrow">06 · Components</p>
+        <h2 class="ds-title">Few parts, used everywhere</h2>
+      </header>
+      <div class="ds-parts">
+        <div class="ds-part">
+          <p class="eyebrow">Button</p>
+          <a class="btn" href="mailto:hello@umbriaarts.com">Ask about this piece ↗</a>
+        </div>
+        <div class="ds-part ds-part--paper">
+          <p class="eyebrow">Button on paper</p>
+          <button class="btn btn--dark" type="button">Start a booking inquiry</button>
+        </div>
+        <div class="ds-part">
+          <p class="eyebrow">Filters · display type, accent rule</p>
+          <div class="shop__filters" role="group" aria-label="Example filters">
+            <button class="shop__filter" type="button" aria-pressed="true">All</button>
+            <button class="shop__filter" type="button" aria-pressed="false">Body</button>
+            <button class="shop__filter" type="button" aria-pressed="false">Room</button>
+          </div>
+        </div>
+        <div class="ds-part">
+          <p class="eyebrow">Expander · plus turns to cross</p>
+          <button class="ds-toggle" type="button" aria-expanded="false" aria-controls="ds-expander">Sculpture: Inside + Out <span class="plus" aria-hidden="true"></span></button>
+          <div class="expander" id="ds-expander">
+            <div class="expander__inner">
+              <p class="prose">Content opens in place: rows grow, nothing jumps to a new page.</p>
+            </div>
+          </div>
+        </div>
+        <div class="ds-part">
+          <p class="eyebrow">Status</p>
+          <span class="exhibition__status is-live">On view</span>
+          <span class="exhibition__status">Past</span>
+        </div>
+        <div class="ds-part">
+          <p class="eyebrow">Type tile · no photo yet</p>
+          <span class="media media--type"><span>Motion</span></span>
+        </div>
+        <div class="ds-part ds-part--wide">
+          <p class="eyebrow">Event row · every See More opens Instagram</p>
+          <ol class="cal-list">
+            <li class="cal-item is-next">
+              <time class="cal-item__date" datetime="2027-01-02"><span class="cal-item__day">2</span><span class="cal-item__dow">Sat</span></time>
+              <div><h5 class="cal-item__title">Against the Grain x</h5><p class="cal-item__meta">Next · Saturday</p></div>
+              <a class="cal-item__add" href="https://www.instagram.com/umbriaarts/" target="_blank" rel="noopener">See More ↗</a>
+            </li>
+          </ol>
+        </div>
+        <div class="ds-part ds-part--paper">
+          <p class="eyebrow">Field · labels are mono</p>
+          <div class="field">
+            <label for="ds-email">Email</label>
+            <input id="ds-email" type="email" placeholder="you@example.com">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 -->
+    <section class="ds-slide" aria-roledescription="slide" aria-label="Motion">
+      <header class="ds-head">
+        <p class="eyebrow">07 · Motion</p>
+        <h2 class="ds-title">Everything moves with the chain</h2>
+      </header>
+      <div class="ds-split">
+        <dl class="specs specs--wide">
+          <dt>Chain</dt>
+          <dd>Ease-out, 380 ms plus 30 ms per em travelled, never over 1.3 s.</dd>
+          <dt>Page change</dt>
+          <dd>The old page fades in 0.4 s, drifting against the chain. The new page’s blocks flow in from the chain’s side, 0.9 s, 80 ms apart.</dd>
+          <dt>Home</dt>
+          <dd>One photo changes every 1.7 s with a 1.2 s crossfade. Every third change sweeps all cells to the next word, which lights up in the chain.</dd>
+          <dt>Expanders</dt>
+          <dd>Rows grow in 0.5 s; the content fades in after them.</dd>
+          <dt>Reduced motion</dt>
+          <dd>Nothing travels. Pages cut, photos change more slowly.</dd>
+        </dl>
+        <div class="ds-head">
+          <div class="ds-demo is-playing" id="demo" aria-hidden="true">
+            <p class="ds-demo__chain">S<span class="is-lit">HOP</span><span class="is-lit">EOPLE</span>VENTSPACE</p>
+            <div class="ds-demo__block"></div>
+            <div class="ds-demo__block"></div>
+            <div class="ds-demo__block"></div>
+          </div>
+          <div class="ds-demo-actions">
+            <button class="btn" type="button" data-replay="1">Forward →</button>
+            <button class="btn" type="button" data-replay="-1">← Back</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 -->
+    <section class="ds-slide" aria-roledescription="slide" aria-label="Adjusted while laying it out">
+      <header class="ds-head">
+        <p class="eyebrow">08 · Adjusted while laying it out</p>
+        <h2 class="ds-title">What didn’t fit, and what changed</h2>
+      </header>
+      <ol class="ds-changes">
+        <li><strong>Form labels</strong><span class="ds-note">Were 11 px Barlow bold. Now mono 12 px like every other label.</span></li>
+        <li><strong>Type scale</strong><span class="ds-note">One-off 11, 13 and 15 px sizes snapped to the 12 / 14 / 16 scale.</span></li>
+        <li><strong>Word tints</strong><span class="ds-note">Each word had a colour that was never shown. Removed: orange is the only accent.</span></li>
+        <li><strong>Unused tokens</strong><span class="ds-note">Moss, radius, slide and the old “more” button removed.</span></li>
+        <li><strong>Events</strong><span class="ds-note">The add-to-calendar files are gone. Every event’s call to action is now “See More”, linking to Instagram.</span></li>
+        <li><strong>Shop</strong><span class="ds-note">Categories are Body, Room and Mind. The intro and product text are set in mono. No “price on request”, no pickup note, no text-only list.</span></li>
+        <li><strong>Selection frame</strong><span class="ds-note">Shop cards no longer get an outline; the open detail row says enough.</span></li>
+        <li><strong>Page change</strong><span class="ds-note">Now follows the direction the chain moves.</span></li>
+        <li><strong>Footer on phones</strong><span class="ds-note">Columns stack, so the address and email stop squeezing.</span></li>
+        <li><strong>Visualizer</strong><span class="ds-note">New Home space and Site palette, built from the website’s homepage.</span></li>
+      </ol>
+    </section>
+
+    <nav class="ds-bar" aria-label="Slides">
+      <span>Umbria Arts — The Chain</span>
+      <span class="ds-bar__nav">
+        <a href="index.html">Visualizer</a>
+        <a href="../index.html">Website</a>
+        <button type="button" data-step="-1" aria-label="Previous slide">←</button>
+        <span class="ds-bar__count" id="count" aria-live="polite"></span>
+        <button type="button" data-step="1" aria-label="Next slide">→</button>
+      </span>
+    </nav>
+  </main>
+
+  <script>
+    (() => {
+      // Same chain as script.js: a word's last letter is the next word's first.
+      const WORDS = [
+        { word: "UMBRIA" },
+        { word: "ARTS", soon: true },
+        { word: "SHOP" },
+        { word: "PEOPLE" },
+        { word: "EVENTS" },
+        { word: "SPACE" },
+        { word: "EXHIBITIONS" },
+      ];
+      const letters = [];
+      const wordStart = [];
+      WORDS.forEach(({ word }, k) => {
+        const last = letters[letters.length - 1];
+        const start = last && last.char === word[0] ? letters.length - 1 : letters.length;
+        wordStart.push(start);
+        [...word].forEach((char, j) => {
+          letters[start + j] ??= { char, words: [] };
+          letters[start + j].words.push(k);
+        });
+      });
+
+      const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text });
+
+      // Cover: the chain set as one block, with home's UMBRIARTS lit.
+      const mark = document.querySelector('[data-chain="mark"]');
+      letters.forEach(({ char, words }) => mark.append(el("span", words.some((k) => k <= 1) ? "is-lit" : "", char)));
+
+      // Rule: letters in a row, words alternating above and below so shared letters show.
+      const rule = document.querySelector('[data-chain="rule"]');
+      rule.style.setProperty("--n", letters.length);
+      letters.forEach(({ char, words }, i) => {
+        const ch = el("span", `ds-rule__ch${words.length > 1 ? " is-joint" : ""}`, char);
+        ch.style.gridColumn = i + 1;
+        rule.append(ch);
+      });
+      WORDS.forEach(({ word, soon }, k) => {
+        const bar = el("span", `ds-rule__word ds-rule__word--${k % 2 ? "down" : "up"}${soon ? " is-soon" : ""}`, soon ? `${word} · soon` : word);
+        bar.style.gridColumn = `${wordStart[k] + 1} / span ${word.length}`;
+        rule.append(bar);
+      });
+
+      // Colour: print each token's real value from styles.css.
+      const root = getComputedStyle(document.documentElement);
+      document.querySelectorAll("[data-token]").forEach((node) => {
+        node.textContent = `${node.dataset.token} · ${root.getPropertyValue(node.dataset.token).trim()}`;
+      });
+
+      // Frame: fit the 1280 × 800 site into its box.
+      const live = document.getElementById("live");
+      new ResizeObserver(() => live.style.setProperty("--s", live.clientWidth / 1280)).observe(live);
+
+      // Components: the expander demo.
+      document.querySelector(".ds-toggle").addEventListener("click", (e) => {
+        const btn = e.currentTarget;
+        const open = btn.getAttribute("aria-expanded") !== "true";
+        btn.setAttribute("aria-expanded", open);
+        document.getElementById(btn.getAttribute("aria-controls")).classList.toggle("is-open", open);
+      });
+
+      // Motion: replay a page change in either direction.
+      const demo = document.getElementById("demo");
+      document.querySelectorAll("[data-replay]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          demo.classList.remove("is-playing");
+          demo.style.setProperty("--dir", btn.dataset.replay);
+          void demo.offsetWidth;
+          demo.classList.add("is-playing");
+        })
+      );
+
+      // ---------- Slides ----------
+
+      const deck = document.getElementById("deck");
+      const slides = [...deck.querySelectorAll(".ds-slide")];
+      const count = document.getElementById("count");
+      const progress = document.getElementById("progress");
+      const pad = (n) => String(n).padStart(2, "0");
+      let current = -1;
+
+      function show(i) {
+        i = Math.max(0, Math.min(slides.length - 1, i));
+        if (i === current) return;
+        deck.style.setProperty("--dir", i < current ? -1 : 1);
+        const old = slides[current];
+        if (old) {
+          old.classList.replace("is-current", "is-leaving");
+          clearTimeout(old.leaving);
+          old.leaving = setTimeout(() => old.classList.remove("is-leaving"), 400);
+          old.setAttribute("aria-hidden", "true");
+        }
+        const next = slides[i];
+        clearTimeout(next.leaving);
+        next.classList.remove("is-leaving");
+        next.removeAttribute("aria-hidden");
+        next.scrollTop = 0;
+        next.classList.add("is-current");
+        current = i;
+        count.textContent = `${pad(i + 1)} / ${pad(slides.length)}`;
+        progress.style.width = `${((i + 1) / slides.length) * 100}%`;
+        history.replaceState(null, "", `#${i + 1}`);
+      }
+
+      slides.forEach((s) => s.setAttribute("aria-hidden", "true"));
+
+      document.querySelectorAll("[data-step]").forEach((btn) => btn.addEventListener("click", () => show(current + Number(btn.dataset.step))));
+
+      const KEYS = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 };
+      addEventListener("keydown", (e) => {
+        if (e.altKey || e.metaKey || e.ctrlKey) return;
+        if (e.target.closest?.("input, textarea, select, button, a") && (e.key === " " || e.key === "Enter")) return;
+        if (e.target.closest?.("input, textarea, select")) return;
+        if (e.key === "Home") show(0);
+        else if (e.key === "End") show(slides.length - 1);
+        else if (KEYS[e.key]) show(current + KEYS[e.key]);
+        else return;
+        e.preventDefault();
+      });
+
+      show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+    })();
+  </script>
+</body>
+</html>

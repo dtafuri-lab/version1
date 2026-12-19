@@ -51,7 +51,10 @@
       gap: 6px;
     }
 
-    .bar button {
+    .bar button,
+    .bar a {
+      display: inline-flex;
+      align-items: center;
       min-height: 34px;
       padding: 0 14px;
       border: 0;
@@ -60,12 +63,15 @@
       color: var(--panel-ink, #f3e3d6);
       font: inherit;
       letter-spacing: inherit;
+      text-decoration: none;
       text-transform: inherit;
       cursor: pointer;
     }
 
     .bar button:hover,
-    .bar button:focus-visible {
+    .bar button:focus-visible,
+    .bar a:hover,
+    .bar a:focus-visible {
       outline: 2px solid var(--hot, #ef5a3c);
       outline-offset: 1px;
     }
@@ -85,6 +91,7 @@
     <button type="button" data-act="photos"></button>
     <button type="button" data-act="palette"></button>
     <button type="button" data-act="pause"></button>
+    <a href="design-system.html">Design system</a>
   </div>
 
   <script>
@@ -101,6 +108,7 @@
 
     // wash: "word" uses each word's tint, a colour washes every photo, null keeps true colour.
     const PALETTES = [
+      { name: "Site", bg: "#15120f", ink: "#c9b596", joint: "#f5eee2", hot: "#ff5b22", room: "#221d18", wash: null },
       { name: "Lumber", bg: "#1b0504", ink: "#d6a07c", joint: "#f3e3d6", hot: "#ef5a3c", room: "#2a0b07", wash: "word" },
       { name: "Paper", bg: "#f2ece4", ink: "#3a1a12", joint: "#a0522d", hot: "#e0401f", room: "#e3d9cd", wash: null },
       { name: "Forest", bg: "#101a12", ink: "#a9b98f", joint: "#eef0e0", hot: "#f0a23a", room: "#1b281d", wash: "rgba(120, 150, 90, 0.45)" },
@@ -154,6 +162,20 @@
       }
     }
 
+    // The website's homepage photos (images/sm/home/<word>-NN.jpg, counts as in ui.js).
+    // UMBRIA and ARTS have none of their own, so they show the whole mix.
+    const HOME_PHOTOS = { shop: 13, people: 36, events: 23, space: 19, exhibitions: 5 };
+    const HOME_POOLS = {};
+    for (const [word, n] of Object.entries(HOME_PHOTOS)) {
+      HOME_POOLS[word] = Array.from({ length: n }, (_, i) => `sm/home/${word}-${String(i + 1).padStart(2, "0")}`);
+    }
+    const HOME_MIX = Object.values(HOME_POOLS).flat();
+    for (const name of HOME_MIX) {
+      const img = new Image();
+      img.src = `../images/${name}.jpg`;
+      photos.set(name, img);
+    }
+
     // ---------- Paths: polylines the chain flows along, plus the rooms they leave open ----------
 
     // Corners become short curves so letters turn instead of piling up.
@@ -176,7 +198,7 @@
       return out;
     }
 
-    function makePath(pts, rooms = []) {
+    function makePath(pts, rooms = [], opts = {}) {
       pts = roundCorners(pts, B * 0.9);
       const segs = [];
       let L = 0;
@@ -188,7 +210,7 @@
         segs.push({ x0, y0, dx: (x1 - x0) / len, dy: (y1 - y0) / len, start: L, len });
         L += len;
       }
-      return { segs, L, rooms };
+      return { segs, L, rooms, ...opts };
     }
 
     // Point at arc length s; extends the first/last segment beyond the ends.
@@ -217,6 +239,22 @@
         build(W, H, B) {
           const c = B / 2;
           return makePath([[-3 * B, c], [W - c, c], [W - c, H + 3 * B]], [[0, B, W - B, H - B]]);
+        },
+      },
+      {
+        // The website's homepage: the Corner chain around the same mosaic of photo cells
+        // (5 × 2 on wide screens, 2 × 3 on tall ones), each cell filled from the lit word's photos.
+        name: "Home",
+        build(W, H, B) {
+          const c = B / 2;
+          const wide = W >= H;
+          const [cols, rows] = wide ? [5, 2] : [2, 3];
+          const cells = wide
+            ? [[0, 0, 2], [2, 0, 1], [3, 0, 2], [0, 1, 1], [1, 1, 2], [3, 1, 1], [4, 1, 1]]
+            : [[0, 0, 2], [0, 1, 1], [1, 1, 1], [0, 2, 1], [1, 2, 1]];
+          const [cw, rh] = [(W - B) / cols, (H - B) / rows];
+          const rooms = cells.map(([col, row, span]) => [col * cw, B + row * rh, span * cw, rh]);
+          return makePath([[-3 * B, c], [W - c, c], [W - c, H + 3 * B]], rooms, { site: true });
         },
       },
       {
@@ -386,10 +424,13 @@
       const mode = PHOTO_MODES[photoMode];
       if (mode === "off" || alpha <= 0) return;
       const pal = PALETTES[palette];
-      const { tint, photos: pool } = WORDS[hl];
+      const { word, tint, photos: wordPhotos } = WORDS[hl];
+      const pool = path.site ? HOME_POOLS[word.toLowerCase()] ?? HOME_MIX : wordPhotos;
       const wash = pal.wash === "word" ? tint : pal.wash;
       const blink = now - hlSince < BLINK;
       const g = B * 0.2;
+      // The homepage never repeats a photo on screen; other layouts only avoid repeats within a room.
+      const shared = path.site ? new Set() : null;
       path.rooms.forEach(([x, y, w, h], i) => {
         [x, y, w, h] = [x + g, y + g, w - 2 * g, h - 2 * g];
         if (w < 24 || h < 24) return;
@@ -397,9 +438,9 @@
         ctx.fillStyle = pal.room;
         ctx.fillRect(x, y, w, h);
         if (blink) return;
-        const used = new Set();
-        for (const [cx, cy, cw, ch] of cellsFor(x, y, w, h, g)) {
-          const img = pickPhoto(pool, photoTurn + i * 2, cw / ch, used);
+        const used = shared ?? new Set();
+        for (const [cx, cy, cw, ch] of path.site ? [[x, y, w, h]] : cellsFor(x, y, w, h, g)) {
+          const img = pickPhoto(pool, photoTurn + i * 2, cw / ch, used) ?? (path.site && pickPhoto(HOME_MIX, photoTurn * 7 + i * 5, cw / ch, used));
           if (!img) continue;
           ctx.filter = pal.gray ? "grayscale(1) contrast(1.1)" : "none";
           const box = drawPhoto(img, cx, cy, cw, ch, mode === "whole");
@@ -503,13 +544,14 @@
         applyPalette();
       },
       fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()),
+      design: () => location.assign("design-system.html"),
     };
 
     let hintTimer = 0;
     function showHint() {
       const label = `${String(current + 1).padStart(2, "0")} / ${String(LAYOUTS.length).padStart(2, "0")} ${LAYOUTS[current].name}`;
       const state = paused ? "paused" : autoplay ? "auto" : "manual";
-      hint.textContent = `${label} · ${state} — ← → layout · V photos · C colours · space pause · A auto · F fullscreen`;
+      hint.textContent = `${label} · ${state} — ← → layout · V photos · C colours · space pause · A auto · F fullscreen · D design system`;
       bar.querySelector('[data-act="photos"]').textContent = `Photos: ${PHOTO_MODES[photoMode]}`;
       bar.querySelector('[data-act="palette"]').textContent = `Colours: ${PALETTES[palette].name}`;
       bar.querySelector('[data-act="pause"]').textContent = paused ? "Play" : "Pause";
@@ -525,13 +567,13 @@
     const KEYS = {
       arrowright: "next", arrowdown: "next", pagedown: "next", enter: "next",
       arrowleft: "prev", arrowup: "prev", pageup: "prev",
-      " ": "pause", a: "auto", v: "photos", i: "photos", c: "palette", f: "fullscreen",
+      " ": "pause", a: "auto", v: "photos", i: "photos", c: "palette", f: "fullscreen", d: "design",
     };
 
     addEventListener("keydown", (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const key = e.key.toLowerCase();
-      if (e.target.closest?.("button") && (key === "enter" || key === " ")) return;
+      if (e.target.closest?.("button, a") && (key === "enter" || key === " ")) return;
       if (key >= "1" && key <= String(LAYOUTS.length)) goTo(Number(key) - 1);
       else if (KEYS[key]) ACTIONS[KEYS[key]]();
       else return;

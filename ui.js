@@ -78,21 +78,6 @@
     };
     const fmt = (date, opts) => date.toLocaleDateString("en-US", opts);
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const ymd = (d) => iso(d).replaceAll("-", "");
-    const esc = (s) => s.replace(/[\\;,]/g, (c) => `\\${c}`);
-
-    // All-day .ics file so the event can be added to any calendar app.
-    function ics(title, date) {
-      const end = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
-      const body = [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Umbria Arts//Events//EN", "BEGIN:VEVENT",
-        `UID:${ymd(date)}-${title.replace(/\W+/g, "")}@umbriaarts`, `DTSTAMP:${ymd(today)}T000000Z`,
-        `DTSTART;VALUE=DATE:${ymd(date)}`, `DTEND;VALUE=DATE:${ymd(end)}`,
-        `SUMMARY:${esc(title)}`, "LOCATION:Umbria Arts\\, 5100 Umbria Street\\, Philadelphia PA 19128",
-        "END:VEVENT", "END:VCALENDAR",
-      ].join("\r\n");
-      return `data:text/calendar;charset=utf-8,${encodeURIComponent(body)}`;
-    }
 
     function relative(date) {
       const days = Math.round((date - today) / DAY);
@@ -132,12 +117,15 @@
         li.querySelector(".cal-item__dow").textContent = fmt(ev.date, { weekday: "short" });
         li.querySelector(".cal-item__title").textContent = ev.title;
         li.querySelector(".cal-item__meta").textContent = isUpcoming ? (n === 0 ? `Next · ${relative(ev.date)}` : relative(ev.date)) : fmt(ev.date, { month: "short", year: "numeric" });
-        if (isUpcoming) {
-          const add = Object.assign(document.createElement("a"), { className: "cal-item__add", href: ics(ev.title, ev.date), textContent: "+ Calendar" });
-          add.download = `${ev.title.replace(/[^\w]+/g, "-").toLowerCase()}.ics`;
-          add.setAttribute("aria-label", `Add ${ev.title} to your calendar`);
-          li.append(add);
-        }
+        const more = Object.assign(document.createElement("a"), {
+          className: "cal-item__add",
+          href: calendar.dataset.instagram,
+          target: "_blank",
+          rel: "noopener",
+          textContent: "See More ↗",
+        });
+        more.setAttribute("aria-label", `See more about ${ev.title} on Instagram`);
+        li.append(more);
         ol.append(li);
       });
       if (!list.length) panel.innerHTML = `<p class="cal-empty prose">${isUpcoming ? "New dates are on the way. Check back soon or sign up below." : "Nothing here yet."}</p>`;
@@ -149,7 +137,6 @@
     render(panels[1], past, false);
     tabs[0].querySelector(".calendar__count").textContent = upcoming.length;
     tabs[1].querySelector(".calendar__count").textContent = past.length;
-    calendar.querySelector(".calendar__today").textContent = `Today · ${fmt(today, { weekday: "short", month: "short", day: "numeric" })}`;
 
     function select(i, focus) {
       tabs.forEach((t, j) => {
@@ -415,12 +402,11 @@
   });
   frame.addEventListener("wordchange", closeDetail);
 
-  // --- Shop: one category filter across the photo grid and the showroom list, with a running count ---
+  // --- Shop: one category filter across the products, with a running count ---
 
   const shop = frame.querySelector('.page[data-page="shop"]');
   if (shop) {
-    const pieces = [...shop.querySelectorAll(".products > .xgrid__item, .shop-list > li")];
-    const more = shop.querySelector(".shop-more");
+    const pieces = [...shop.querySelectorAll(".products > .xgrid__item")];
     const count = shop.querySelector("[data-count]");
 
     shop.addEventListener("click", (e) => {
@@ -430,7 +416,6 @@
       shop.querySelectorAll("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", b === btn));
       const filter = btn.dataset.filter;
       for (const piece of pieces) piece.hidden = !!filter && piece.dataset.category !== filter;
-      more.hidden = !more.querySelector(".shop-list > li:not([hidden])");
       count.textContent = pieces.filter((p) => !p.hidden).length;
     });
   }
