@@ -188,8 +188,8 @@
     setTimeout(() => e.target.querySelectorAll('input[type="range"]').forEach(syncRange));
   });
 
-  // --- Home: every cell always holds a photo; one at a time slides/fades to a new one ---
-  // while the chain lights up the word it belongs to.
+  // --- Home: every cell always holds a photo; on each new word all cells cut together ---
+  // to that word's photos while the chain lights up the word.
 
   // Photos come from Photography/<Category>, copied to images/sm/home/<category>-NN.jpg.
   // UMBRIA has none of its own, so it shows a mix of every category.
@@ -198,10 +198,7 @@
   for (const [name, n] of Object.entries(HOME_PHOTOS)) {
     FLICKER[name] = Array.from({ length: n }, (_, i) => `home/${name}-${String(i + 1).padStart(2, "0")}`);
   }
-  const TICK_MS = reduceMotion.matches ? 2600 : 1700;
-  const TICKS_PER_WORD = 3;
-  const FADE_MS = 1400;
-  const WAVE_MS = reduceMotion.matches ? 0 : 110;
+  const WORD_MS = reduceMotion.matches ? 5000 : 3200;
 
   const flicker = frame.querySelector(".flicker");
   if (flicker) {
@@ -234,10 +231,10 @@
 
     const lastShown = {};
     const visibleSlots = () => slots.filter((s) => s.offsetParent !== null);
-    const random = (list) => list[Math.floor(Math.random() * list.length)];
-    let wordIndex = 0;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     let tick = 0;
-    let lastSlot = null;
+    let swapId = 0;
+    let running = false;
     let timer = 0;
 
     // Best photo for this cell: not already on screen, close in shape, not shown recently.
@@ -252,7 +249,7 @@
           for (const photo of FLICKER[name]) {
             if (taken.has(photo) || broken.has(photo) || photo === slot.dataset.photo) continue;
             const fit = ratio[photo] ? Math.abs(Math.log(ratio[photo] / cell)) : 0.6;
-            const recent = now - (lastShown[photo] ?? -Infinity) < TICK_MS * 8 ? 0.5 : 0;
+            const recent = now - (lastShown[photo] ?? -Infinity) < WORD_MS * 3 ? 0.5 : 0;
             const score = fit + recent + (name === order[k] ? 0 : 0.35) + Math.random() * 0.15;
             if (!best || score < best.score) best = { photo, name, score };
           }
@@ -262,59 +259,42 @@
       return (strict && scan([order[k]])) || scan(order);
     }
 
-    function show(slot, k) {
-      const choice = pick(slot, k, true);
-      if (!choice) return;
-      const { photo, name } = choice;
-      slot.dataset.photo = photo;
-      slot.dataset.word = name;
-      lastShown[photo] = performance.now();
-      const img = Object.assign(document.createElement("img"), { alt: "", src: src(photo) });
-      img
-        .decode()
-        .catch(() => {})
-        .then(() => {
-          if (slot.dataset.photo !== photo) return;
-          slot.append(img);
-          img.getBoundingClientRect();
-          img.classList.add("is-in");
-          // Drop the photo underneath once the new one has covered it.
-          setTimeout(() => {
-            [...slot.querySelectorAll("img")].filter((el) => el !== img).forEach((el) => el.remove());
-          }, FADE_MS);
-        });
-    }
-
-    let wave = [];
-
     function step() {
-      const cells = visibleSlots();
-      if (tick % TICKS_PER_WORD === 0) {
-        wordIndex = liveWords[(tick / TICKS_PER_WORD) % liveWords.length];
-        setFlash(wordIndex);
-        // New category: sweep a new photo into every cell so the change reads at a glance.
-        const k = wordIndex;
-        wave = cells.map((s, n) => setTimeout(() => show(s, k), n * WAVE_MS));
-        lastSlot = null;
-      } else {
-        const others = cells.filter((s) => s !== lastSlot);
-        const stale = others.filter((s) => s.dataset.word !== order[wordIndex]);
-        lastSlot = random(stale.length ? stale : others);
-        show(lastSlot, wordIndex);
-      }
-      tick++;
+      const k = liveWords[tick++ % liveWords.length];
+      setFlash(k);
+      const jobs = visibleSlots().flatMap((slot) => {
+        const choice = pick(slot, k, true);
+        if (!choice) return [];
+        const { photo, name } = choice;
+        slot.dataset.photo = photo;
+        slot.dataset.word = name;
+        lastShown[photo] = performance.now();
+        const img = Object.assign(document.createElement("img"), { alt: "", src: src(photo) });
+        return [{ slot, img, photo, decoded: img.decode().catch(() => {}) }];
+      });
+      // Wait for every new photo (briefly) so they all cut in on the same frame.
+      const swap = ++swapId;
+      Promise.race([Promise.all(jobs.map((j) => j.decoded)), wait(WORD_MS / 2)]).then(() => {
+        if (swap !== swapId) return;
+        for (const { slot, img, photo } of jobs) {
+          if (slot.dataset.photo === photo) slot.replaceChildren(img);
+        }
+      });
     }
 
     function start() {
-      if (timer) return;
-      timer = setInterval(step, TICK_MS);
-      // First visit: fill every cell at once so there is never an empty space.
-      ready.then(() => slots.filter((s) => !s.dataset.photo).forEach((s) => show(s, 0)));
+      if (running) return;
+      running = true;
+      ready.then(() => {
+        if (!running || timer) return;
+        step();
+        timer = setInterval(step, WORD_MS);
+      });
     }
 
     function stop() {
+      running = false;
       clearInterval(timer);
-      wave.forEach(clearTimeout);
       timer = 0;
       setFlash(null);
     }

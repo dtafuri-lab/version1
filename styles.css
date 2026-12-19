@@ -1,27 +1,27 @@
 @charset "utf-8";
 
 :root {
-  /* Palette: charred timber, sawdust, paper, and one safety-orange accent from the lumberyard */
+  /* Palette: charred timber, sawdust and paper, with no accent hue. Live or pointed-at = the brightest tone */
   --frame: #15120f;
   --ink: #c9b596;
   --ink-active: #f5eee2;
-  --accent: #ff5b22;
+  --accent: var(--ink-active);
   --ink-hover: var(--accent);
   --paper: #ebe2d2;
   --page: var(--paper);
   --cream: #efe7da;
-  --cream-dim: rgba(239, 231, 218, 0.7);
+  --cream-dim: rgba(239, 231, 218, 0.66);
   --line: rgba(201, 181, 150, 0.22);
   --surface: rgba(201, 181, 150, 0.07);
-  --placeholder: #e2d7c4;
+  --placeholder: #241f1a;
   --rule-on-light: rgba(21, 18, 15, 0.22);
-  --error: #ff8a5c;
-  --error-on-light: #b3300b;
-  /* Type: display for titles, Barlow for ledes, names and inputs, mono for prose, labels and meta */
+  --error: #f0a07a;
+  --error-on-light: #a3330f;
+  /* Type: small and even. Display for titles, mono for reading, labels and meta, Barlow for names and inputs */
   --fs-label: 12px;
   --fs-meta: 14px;
   --fs-body: 16px;
-  --fs-title: clamp(28px, 3.4cqi, 48px);
+  --fs-title: clamp(18px, 1.7cqi, 22px);
   --gap: 12px;
   --pad: clamp(16px, 2.4vw, 36px);
   --band: 84px;
@@ -93,7 +93,6 @@ body {
 
 .ch text {
   fill: var(--ink);
-  transition: fill 0.35s ease;
 }
 
 .ch.is-active text {
@@ -119,8 +118,8 @@ body {
   container-type: inline-size;
 }
 
-/* Page change: the old page drifts out against the chain, the new page's blocks flow in with it.
-   --dir is 1 when the chain moves forward, -1 when it moves back (script.js). */
+/* Page change: a hard cut. The old page is gone at once, a beat of black, then the new page
+   develops like a print: overexposed first, then settled, in still frames rather than a fade. */
 .view {
   position: absolute;
   inset: 0;
@@ -129,40 +128,25 @@ body {
 
 .view.is-current {
   visibility: visible;
-  animation: view-in 0.5s ease 0.15s backwards;
+  animation: view-expose 0.7s steps(1, end);
 }
 
-.view.is-current > :not(.sr-only) {
-  animation: view-flow 0.9s var(--ease-out) 0.15s backwards;
-}
-
-.view.is-current > :nth-child(3) { animation-delay: 0.23s; }
-.view.is-current > :nth-child(4) { animation-delay: 0.31s; }
-.view.is-current > :nth-child(n + 5) { animation-delay: 0.39s; }
-
-.view.is-leaving {
-  visibility: visible;
-  pointer-events: none;
-  animation: view-out 0.4s ease forwards;
-}
-
-@keyframes view-in {
-  from {
+@keyframes view-expose {
+  0% {
     opacity: 0;
   }
-}
-
-@keyframes view-flow {
-  from {
-    opacity: 0;
-    transform: translateX(calc(var(--dir, 1) * 48px));
+  22% {
+    opacity: 1;
+    filter: grayscale(1) contrast(1.8) brightness(1.7);
   }
-}
-
-@keyframes view-out {
-  to {
-    opacity: 0;
-    transform: translateX(calc(var(--dir, 1) * -24px));
+  40% {
+    opacity: 1;
+    filter: grayscale(0.6) contrast(1.3) brightness(1.2);
+  }
+  58%,
+  100% {
+    opacity: 1;
+    filter: none;
   }
 }
 
@@ -208,15 +192,16 @@ body {
 .page a {
   color: inherit;
   text-underline-offset: 0.2em;
-  transition: color 0.2s ease;
+  transition: opacity 0.2s ease;
 }
 
+/* Works on dark and on paper: links dim rather than change colour */
 .page a:hover {
-  color: var(--ink-hover);
+  opacity: 0.6;
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink-hover);
+  outline: 2px solid currentColor;
   outline-offset: 3px;
 }
 
@@ -233,12 +218,11 @@ body {
 }
 
 .lede {
-  max-width: 34ch;
-  font-size: clamp(20px, 2.3cqi, 30px);
-  font-weight: 500;
-  line-height: 1.22;
-  letter-spacing: -0.005em;
-  text-wrap: balance;
+  max-width: 52ch;
+  font-family: var(--font-mono);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .page-head {
@@ -399,6 +383,7 @@ figcaption strong {
 .detail__close:hover,
 .popup__close:hover {
   background: var(--ink-hover);
+  color: var(--frame);
 }
 
 /* Expanding sections: animate height via grid rows */
@@ -709,11 +694,6 @@ figcaption strong {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.8s var(--ease);
-}
-
-.card:hover .media img {
-  transform: scale(1.03);
 }
 
 .media--landscape {
@@ -747,7 +727,7 @@ figcaption strong {
 
 .media--type span {
   font-family: var(--font-display);
-  font-size: clamp(20px, 2.2cqi, 30px);
+  font-size: var(--fs-title);
   line-height: 0.92;
   letter-spacing: -0.01em;
   text-transform: uppercase;
@@ -761,7 +741,7 @@ figcaption strong {
   min-height: 120px;
   padding: clamp(12px, 1.4cqi, 18px);
   background: var(--placeholder);
-  color: var(--frame);
+  color: var(--ink);
 }
 
 .media.is-missing:not([class*="media--"]) {
@@ -773,7 +753,7 @@ figcaption strong {
   position: relative;
   z-index: 1;
   font-family: var(--font-display);
-  font-size: clamp(16px, 1.8cqi, 26px);
+  font-size: var(--fs-title);
   line-height: 0.95;
   letter-spacing: -0.01em;
   text-transform: uppercase;
@@ -787,16 +767,16 @@ figcaption strong {
   display: grid;
   place-items: center;
   font-family: var(--font-mono);
-  font-size: clamp(16px, 2.4cqi, 30px);
+  font-size: var(--fs-meta);
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: #8f8a85;
+  color: #6b6156;
   transform: rotate(-32deg);
   pointer-events: none;
 }
 
 .detail .media--type span {
-  font-size: clamp(32px, 5cqi, 64px);
+  font-size: clamp(22px, 2.4cqi, 28px);
 }
 
 /* ---------- Home ---------- */
@@ -806,7 +786,7 @@ figcaption strong {
   overflow: hidden;
 }
 
-/* Every cell always holds a photo; new photos fade in over the old one (opacity only) */
+/* Every cell always holds a photo; on each new word they all cut to new photos together */
 .flicker {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -823,12 +803,7 @@ figcaption strong {
 .flicker__slot img {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 1.2s linear;
-}
-
-.flicker__slot img.is-in {
-  opacity: 1;
+  animation: view-expose 0.7s steps(1, end);
 }
 
 /* Single cells come out close to 2:3 (portrait photos), double cells close to 3:2 (landscape) */
@@ -873,10 +848,6 @@ figcaption strong {
   line-height: 1.3;
 }
 
-.card__title {
-  transition: color 0.2s ease;
-}
-
 .card[aria-expanded="true"] .card__title {
   color: var(--ink);
 }
@@ -895,18 +866,11 @@ figcaption strong {
 
 .xgrid__detail {
   grid-column: 1 / -1;
-  animation: detail-in 0.45s var(--ease);
+  animation: view-expose 0.7s steps(1, end);
 }
 
 .xgrid__detail:focus {
   outline: none;
-}
-
-@keyframes detail-in {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
 }
 
 .detail {
@@ -963,7 +927,7 @@ figcaption strong {
 
 .detail__title {
   font-family: var(--font-display);
-  font-size: clamp(26px, 3cqi, 44px);
+  font-size: var(--fs-title);
   font-weight: normal;
   line-height: 0.98;
   letter-spacing: -0.01em;
@@ -972,7 +936,7 @@ figcaption strong {
 }
 
 .detail__price {
-  font-size: 20px;
+  font-size: var(--fs-body);
   font-weight: 600;
   color: var(--ink);
 }
@@ -1051,8 +1015,8 @@ figcaption strong {
 }
 
 .space-hero .btn:hover {
-  background: var(--accent);
-  color: var(--frame);
+  background: #3a3027;
+  color: var(--paper);
 }
 
 .text-link {
@@ -1071,8 +1035,8 @@ figcaption strong {
 
 .statement {
   font-family: var(--font-display);
-  font-size: clamp(26px, 3.6cqi, 52px);
-  line-height: 1;
+  font-size: var(--fs-title);
+  line-height: 1.05;
   letter-spacing: -0.015em;
   text-transform: uppercase;
   text-wrap: balance;
@@ -1237,14 +1201,6 @@ figcaption strong {
   gap: var(--pad);
 }
 
-.shop-intro .lede {
-  max-width: 40ch;
-  font-family: var(--font-mono);
-  font-size: clamp(18px, 2cqi, 26px);
-  font-weight: 400;
-  line-height: 1.35;
-}
-
 /* Filters sit in one row above the grid: display-type tabs with an accent underline */
 .shop__bar {
   display: flex;
@@ -1270,10 +1226,9 @@ figcaption strong {
   background: none;
   color: var(--cream-dim);
   font-family: var(--font-display);
-  font-size: clamp(18px, 2cqi, 26px);
+  font-size: var(--fs-title);
   text-transform: uppercase;
   cursor: pointer;
-  transition: color 0.2s ease;
 }
 
 .shop__filter:hover {
@@ -1308,12 +1263,11 @@ figcaption strong {
   gap: 48px var(--gap);
 }
 
-/* Second photo fades in on hover */
+/* Second photo cuts in on hover */
 .card__alt {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 0.5s ease, transform 0.8s var(--ease);
 }
 
 .card:hover .card__alt,
@@ -1346,6 +1300,7 @@ figcaption strong {
 
 .page a.btn:hover {
   color: var(--frame);
+  opacity: 1;
 }
 
 /* ---------- Events calendar: tabs, month groups, date blocks ---------- */
@@ -1385,10 +1340,9 @@ figcaption strong {
   background: none;
   color: var(--cream-dim);
   font-family: var(--font-display);
-  font-size: clamp(20px, 2.4cqi, 32px);
+  font-size: var(--fs-title);
   text-transform: uppercase;
   cursor: pointer;
-  transition: color 0.2s ease;
 }
 
 .calendar__tab:hover {
@@ -1457,7 +1411,7 @@ figcaption strong {
 
 .cal-item__day {
   font-family: var(--font-display);
-  font-size: clamp(28px, 3cqi, 40px);
+  font-size: var(--fs-title);
   letter-spacing: -0.02em;
   color: var(--ink-active);
 }
@@ -1472,7 +1426,7 @@ figcaption strong {
 }
 
 .cal-item__title {
-  font-size: 18px;
+  font-size: var(--fs-body);
   font-weight: 500;
   line-height: 1.25;
 }
@@ -1518,6 +1472,7 @@ figcaption strong {
 }
 
 .page .cal-item__add:hover {
+  opacity: 1;
   border-color: var(--accent);
 }
 
@@ -1625,11 +1580,10 @@ figcaption strong {
 
 .exhibition__title {
   font-family: var(--font-display);
-  font-size: clamp(22px, 3cqi, 42px);
+  font-size: var(--fs-title);
   line-height: 1;
   letter-spacing: -0.01em;
   text-transform: uppercase;
-  transition: color 0.2s ease;
 }
 
 .exhibition__head[aria-expanded="true"] .exhibition__title {
@@ -1637,7 +1591,8 @@ figcaption strong {
 }
 
 .exhibition__artists {
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
   color: var(--cream-dim);
 }
 
@@ -1667,7 +1622,7 @@ figcaption strong {
   aspect-ratio: 4 / 5;
 }
 
-/* ---------- Footer: signup + photo, four columns, then the name set across the full width ---------- */
+/* ---------- Footer: newsletter + photo, four ruled columns, then the name set across the full width ---------- */
 
 .page > .site-footer {
   margin-top: var(--section);
@@ -1705,35 +1660,38 @@ figcaption strong {
 }
 
 .page .site-footer a:hover {
+  opacity: 1;
   color: inherit;
   text-decoration-color: currentColor;
 }
 
 .site-footer__top {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--pad) calc(var(--pad) * 1.5);
-  align-items: end;
-  padding-bottom: calc(var(--pad) * 1.4);
-  border-bottom: 1px solid var(--rule-on-light);
+  padding-bottom: calc(var(--pad) * 1.6);
+}
+
+/* Label and text at the top, the email row level with the bottom of the photo */
+.footer-signup {
+  display: flex;
+  flex-direction: column;
 }
 
 .footer-signup__title {
-  max-width: 22ch;
-  margin-bottom: 1.4rem;
-  font-family: var(--font-display);
-  font-size: clamp(24px, 4.2cqi, 52px);
-  line-height: 0.98;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
-  text-wrap: balance;
+  max-width: 30ch;
+  margin-bottom: 1.6rem;
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .footer-signup__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  border-bottom: 2px solid var(--frame);
+  margin-top: auto;
+  border-bottom: 1.5px solid var(--frame);
 }
 
 .footer-signup__row label {
@@ -1744,10 +1702,10 @@ figcaption strong {
 
 .footer-signup__row input,
 .footer-signup__row input:focus {
-  min-height: 56px;
+  min-height: 48px;
   border: 0;
   box-shadow: none;
-  font-size: clamp(18px, 2cqi, 22px);
+  font-size: var(--fs-body);
 }
 
 .footer-signup__row input::placeholder {
@@ -1775,7 +1733,8 @@ figcaption strong {
 }
 
 .footer-signup__submit:hover {
-  color: var(--error-on-light);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .footer-signup .form__status {
@@ -1783,14 +1742,19 @@ figcaption strong {
 }
 
 .site-footer__media {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
 }
 
 .site-footer__cols {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--pad);
-  padding-top: calc(var(--pad) * 1.2);
+  gap: calc(var(--pad) * 1.4) var(--pad);
+}
+
+/* Each column hangs from its own rule */
+.site-footer__cols > div {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--frame);
 }
 
 .site-footer__cols p + p {
@@ -1802,6 +1766,27 @@ figcaption strong {
   list-style: none;
   display: grid;
   justify-items: start;
+}
+
+.footer-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 30px;
+}
+
+.footer-nav a::after {
+  content: "→";
+  content: "→" / "";
+  opacity: 0;
+  transform: translateX(-0.4em);
+  transition: opacity 0.2s ease, transform 0.3s var(--ease-out);
+}
+
+.footer-nav a:hover::after,
+.footer-nav a:focus-visible::after {
+  opacity: 1;
+  transform: none;
 }
 
 .footer-link {
@@ -1865,11 +1850,14 @@ figcaption strong {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 0.4rem 1rem;
   margin-top: 1rem;
   padding-top: 1rem;
   border-top: 1px solid var(--rule-on-light);
   font-size: var(--fs-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 @container (max-width: 760px) {
@@ -1877,9 +1865,12 @@ figcaption strong {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .footer-signup__row {
+    margin-top: 0;
+  }
+
   .site-footer__cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: calc(var(--pad) * 1.4);
   }
 }
 
@@ -1950,42 +1941,35 @@ figcaption strong {
 /* ---------- Newsletter card (centred, non-modal): title, picture, then ruled email + submit rows ---------- */
 
 .popup {
-  --error: var(--frame);
-  --rule: 2px solid var(--frame);
+  --error: var(--error-on-light);
+  --rule: 1.5px solid var(--frame);
   position: fixed;
   inset: 0;
   z-index: 10;
-  width: min(440px, calc(100vw - 32px));
+  width: min(400px, calc(100vw - 32px));
   max-height: calc(100svh - 32px);
   margin: auto;
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: var(--ink-hover);
+  background: var(--paper);
   color: var(--frame);
   color-scheme: light;
-  font-family: var(--font-text);
+  font-family: var(--font-mono);
   text-align: center;
   overflow: auto;
-  box-shadow: 0 24px 80px rgba(21, 18, 15, 0.45);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
 }
 
 .popup[open] {
-  animation: popup-in 0.6s var(--ease);
-}
-
-@keyframes popup-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
+  animation: view-expose 0.7s steps(1, end);
 }
 
 .popup__title {
   padding: 24px 56px 16px;
   font-family: var(--font-display);
-  font-size: clamp(26px, 4vw, 36px);
-  line-height: 0.95;
+  font-size: var(--fs-title);
+  line-height: 1;
   letter-spacing: -0.01em;
   text-transform: uppercase;
 }
@@ -2011,7 +1995,7 @@ figcaption strong {
 
 .popup__close:hover {
   background: var(--frame);
-  color: var(--ink-hover);
+  color: var(--paper);
 }
 
 .popup__form {
@@ -2021,20 +2005,19 @@ figcaption strong {
 .popup__form .field {
   display: block;
   border-top: var(--rule);
-  transition: background-color 0.2s ease;
 }
 
 .popup__form .field:focus-within {
-  background: rgba(21, 18, 15, 0.1);
+  background: rgba(0, 0, 0, 0.06);
 }
 
 .popup__form .field input,
 .popup__form .field input:focus {
-  min-height: 62px;
+  min-height: 56px;
   padding: 0 16px;
   border: 0;
   box-shadow: none;
-  font-size: clamp(20px, 3vw, 26px);
+  font-size: var(--fs-body);
   text-align: center;
 }
 
@@ -2049,22 +2032,23 @@ figcaption strong {
 
 .popup__submit {
   width: 100%;
-  min-height: 62px;
+  min-height: 56px;
   border: 0;
   border-top: var(--rule);
   background: none;
   color: inherit;
   font: inherit;
-  font-size: clamp(20px, 3vw, 26px);
+  font-size: var(--fs-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .popup__submit:hover,
 .popup__submit:focus-visible {
   outline: none;
   background: var(--frame);
-  color: var(--ink-hover);
+  color: var(--paper);
 }
 
 .popup__submit:disabled {
@@ -2145,20 +2129,15 @@ figcaption strong {
 @media (prefers-reduced-motion: reduce) {
   .expander,
   .expander.is-open,
-  .expander__inner > *,
-  .media img {
+  .expander__inner > * {
     transition: none;
   }
 
+  /* No exposure flash: pages and photos simply cut */
   .view.is-current,
-  .view.is-current > *,
+  .flicker__slot img,
   .xgrid__detail,
   .popup[open] {
-    animation: none;
-  }
-
-  .view.is-leaving {
-    visibility: hidden;
     animation: none;
   }
 }

@@ -166,29 +166,21 @@ function setFlash(k) {
   paint();
 }
 
-function setActive(k, dir = 1) {
+function setActive(k) {
   if (k === active) return;
   active = k;
   paint();
-  showView(viewFor(k), dir);
+  showView(viewFor(k));
   const name = WORDS[k].word;
   document.title = k === 0 ? baseTitle : `${name[0]}${name.slice(1).toLowerCase()} — Umbria Arts`;
   frame.dispatchEvent(new CustomEvent("wordchange", { detail: { word: slug(k) } }));
 }
 
-// The old page drifts out against the chain while the new one's blocks flow in with it (styles.css).
-const LEAVE_MS = 400;
-function showView(view, dir) {
+// A hard cut: the old page is gone at once and the new one develops in (view-expose in styles.css).
+function showView(view) {
   const current = frame.querySelector(".view.is-current");
   if (view === current) return;
-  frame.style.setProperty("--dir", dir < 0 ? -1 : 1);
-  if (current) {
-    current.classList.replace("is-current", "is-leaving");
-    clearTimeout(current.leaving);
-    current.leaving = setTimeout(() => current.classList.remove("is-leaving"), LEAVE_MS);
-  }
-  clearTimeout(view.leaving);
-  view.classList.remove("is-leaving");
+  current?.classList.remove("is-current");
   view.scrollTop = 0;
   view.classList.add("is-current");
 }
@@ -201,14 +193,14 @@ function target(k, dir) {
   return base + turns * cycle;
 }
 
-function select(k, dir, viewDir = dir) {
+function select(k, dir) {
   tweenTo(target(k, dir));
-  setActive(k, viewDir);
+  setActive(k);
 }
 
 // Like select(), but also records the word in the URL (#shop, #events, ...).
-function go(k, dir, push, viewDir = dir) {
-  select(k, dir, viewDir);
+function go(k, dir, push) {
+  select(k, dir);
   const url = k === 0 ? location.pathname + location.search : `#${slug(k)}`;
   history[push ? "pushState" : "replaceState"](null, "", url);
 }
@@ -222,7 +214,7 @@ function snap() {
   WORDS.forEach((_, k) => {
     if (live(k) && Math.abs(target(k, 0) - pos) < Math.abs(target(best, 0) - pos)) best = k;
   });
-  go(best, 0, false, Math.sign(target(best, 0) - target(active, 0)));
+  go(best, 0, false);
 }
 
 function tweenTo(to) {

@@ -56,19 +56,7 @@
 
     .ds-slide.is-current {
       visibility: visible;
-    }
-
-    .ds-slide.is-current > * {
-      animation: view-flow 0.9s var(--ease-out) 0.1s backwards;
-    }
-
-    .ds-slide.is-current > :nth-child(2) { animation-delay: 0.18s; }
-    .ds-slide.is-current > :nth-child(n + 3) { animation-delay: 0.26s; }
-
-    .ds-slide.is-leaving {
-      visibility: visible;
-      pointer-events: none;
-      animation: view-out 0.4s ease forwards;
+      animation: view-expose 0.7s steps(1, end);
     }
 
     .ds-head {
@@ -387,7 +375,7 @@
       gap: var(--gap);
       padding: var(--gap);
       overflow: hidden;
-      background: rgba(201, 181, 150, 0.07);
+      background: var(--surface);
       outline: 1px solid var(--line);
     }
 
@@ -403,29 +391,21 @@
       color: var(--ink-active);
     }
 
+    .ds-demo__page {
+      display: grid;
+      gap: var(--gap);
+    }
+
     .ds-demo__block {
       height: 56px;
       background: var(--ink);
     }
 
-    .ds-demo__block:nth-child(3) { width: 70%; height: 120px; background: var(--placeholder); }
-    .ds-demo__block:nth-child(4) { width: 45%; height: 24px; }
+    .ds-demo__block:nth-child(2) { width: 70%; height: 120px; background: url("../images/sm/synth-red.jpg") center / cover; }
+    .ds-demo__block:nth-child(3) { width: 45%; height: 24px; }
 
-    .ds-demo.is-playing .ds-demo__chain {
-      animation: ds-chain 0.9s cubic-bezier(0.33, 1, 0.68, 1) backwards;
-    }
-
-    .ds-demo.is-playing .ds-demo__block {
-      animation: view-flow 0.9s var(--ease-out) 0.15s backwards;
-    }
-
-    .ds-demo.is-playing .ds-demo__block:nth-child(3) { animation-delay: 0.23s; }
-    .ds-demo.is-playing .ds-demo__block:nth-child(4) { animation-delay: 0.31s; }
-
-    @keyframes ds-chain {
-      from {
-        transform: translateX(calc(var(--dir) * 5em));
-      }
+    .ds-demo.is-playing .ds-demo__page {
+      animation: view-expose 0.7s steps(1, end);
     }
 
     .ds-demo-actions {
@@ -521,13 +501,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .ds-slide.is-current > *,
+      .ds-slide.is-current,
       .ds-demo.is-playing * {
-        animation: none;
-      }
-
-      .ds-slide.is-leaving {
-        visibility: hidden;
         animation: none;
       }
     }
@@ -566,8 +541,7 @@
           <h3 class="eyebrow">States</h3>
           <div class="ds-states">
             <span class="ds-state"><b style="color: var(--ink)">A</b><span class="eyebrow">Rest</span></span>
-            <span class="ds-state"><b style="color: var(--ink-active)">A</b><span class="eyebrow">Current</span></span>
-            <span class="ds-state"><b style="color: var(--accent)">A</b><span class="eyebrow">Hover · flash</span></span>
+            <span class="ds-state"><b style="color: var(--ink-active)">A</b><span class="eyebrow">Current · hover · flash</span></span>
           </div>
         </div>
       </div>
@@ -602,19 +576,19 @@
     <section class="ds-slide" aria-roledescription="slide" aria-label="Colour">
       <header class="ds-head">
         <p class="eyebrow">04 · Colour</p>
-        <h2 class="ds-title">Charred timber, sawdust, paper, one orange</h2>
+        <h2 class="ds-title">Charred timber, sawdust, paper. No accent colour</h2>
       </header>
       <ul class="ds-swatches">
         <li class="ds-swatch" style="--c: var(--frame)"><span class="ds-swatch__chip"></span><strong>Frame</strong><span class="eyebrow" data-token="--frame"></span><span class="ds-note">Background. The yard at night.</span></li>
         <li class="ds-swatch" style="--c: var(--ink)"><span class="ds-swatch__chip"></span><strong>Ink</strong><span class="eyebrow" data-token="--ink"></span><span class="ds-note">Chain at rest, labels, prices.</span></li>
-        <li class="ds-swatch" style="--c: var(--ink-active)"><span class="ds-swatch__chip"></span><strong>Ink active</strong><span class="eyebrow" data-token="--ink-active"></span><span class="ds-note">Current word, statements.</span></li>
+        <li class="ds-swatch" style="--c: var(--ink-active)"><span class="ds-swatch__chip"></span><strong>Ink active</strong><span class="eyebrow" data-token="--ink-active"></span><span class="ds-note">Current word, hover, home flash, active filter, On view.</span></li>
         <li class="ds-swatch" style="--c: var(--cream)"><span class="ds-swatch__chip"></span><strong>Cream</strong><span class="eyebrow" data-token="--cream"></span><span class="ds-note">Text on dark; 70% for secondary.</span></li>
         <li class="ds-swatch" style="--c: var(--paper)"><span class="ds-swatch__chip"></span><strong>Paper</strong><span class="eyebrow" data-token="--paper"></span><span class="ds-note">Where you act: hero card, booking, footer.</span></li>
-        <li class="ds-swatch" style="--c: var(--accent)"><span class="ds-swatch__chip"></span><strong>Accent</strong><span class="eyebrow" data-token="--accent"></span><span class="ds-note">The only accent: hover, flash, active filter, On view.</span></li>
       </ul>
       <div class="ds-cols">
         <p class="ds-note">Dark for looking, paper for doing: forms and the footer sit on paper.</p>
-        <p class="ds-note">Orange means live or pointed at. It is never decoration.</p>
+        <p class="ds-note">Live or pointed at means the brightest tone, never a new colour.</p>
+        <p class="ds-note">The interface stays grey so the photos carry all the colour.</p>
         <p class="ds-note">The dot in every footer turns the whole site black and white, remembered per visitor.</p>
       </div>
     </section>
@@ -633,21 +607,21 @@
         </div>
         <div class="ds-voice">
           <p class="eyebrow">Text · Barlow 400–600</p>
-          <p class="lede">A considered selection of art, objects, books, and design from our showroom.</p>
-          <p class="ds-note">Ledes, event titles, inputs.</p>
+          <p style="font-size: var(--fs-body); font-weight: 500">Larry Heard Book Release Party</p>
+          <p class="ds-note">Event titles, short texts, inputs.</p>
         </div>
         <div class="ds-voice">
           <p class="eyebrow">Mono · Azeret Mono</p>
-          <p class="prose">Situated within Philadelphia’s only reclaimed wood lumberyard, the space features an open, flexible layout.</p>
-          <p class="ds-note">Prose, labels, meta, prices.</p>
+          <p class="lede">A considered selection of art, objects, books, and design from our showroom.</p>
+          <p class="ds-note">Ledes, prose, product names, labels, meta, prices.</p>
         </div>
       </div>
       <ul class="ds-scale">
         <li><span class="eyebrow">Label</span><span class="eyebrow" style="color: var(--cream)">12 px · On view</span></li>
         <li><span class="eyebrow">Meta · prose</span><span class="ds-note" style="color: var(--cream)">14 px · $40</span></li>
         <li><span class="eyebrow">Body</span><span style="font-size: var(--fs-body)">16 px · Argyle Vest</span></li>
-        <li><span class="eyebrow">Lede</span><span style="font-size: 26px; font-weight: 500">20–30 px</span></li>
-        <li><span class="eyebrow">Title</span><span style="font: 44px/1 var(--font-display)">28–48</span></li>
+        <li><span class="eyebrow">Lede</span><span class="lede">16 px mono</span></li>
+        <li><span class="eyebrow">Title</span><span style="font: var(--fs-title)/1 var(--font-display)">18–22 PX</span></li>
       </ul>
     </section>
 
@@ -716,31 +690,32 @@
     <section class="ds-slide" aria-roledescription="slide" aria-label="Motion">
       <header class="ds-head">
         <p class="eyebrow">07 · Motion</p>
-        <h2 class="ds-title">Everything moves with the chain</h2>
+        <h2 class="ds-title">Cuts, not fades</h2>
       </header>
       <div class="ds-split">
         <dl class="specs specs--wide">
-          <dt>Chain</dt>
-          <dd>Ease-out, 380 ms plus 30 ms per em travelled, never over 1.3 s.</dd>
           <dt>Page change</dt>
-          <dd>The old page fades in 0.4 s, drifting against the chain. The new page’s blocks flow in from the chain’s side, 0.9 s, 80 ms apart.</dd>
+          <dd>A hard cut. The old page is gone at once, a beat of black, then the new page develops like a print: overexposed, then settled, in still frames (0.7 s).</dd>
           <dt>Home</dt>
-          <dd>One photo changes every 1.7 s with a 1.2 s crossfade. Every third change sweeps all cells to the next word, which lights up in the chain.</dd>
-          <dt>Expanders</dt>
-          <dd>Rows grow in 0.5 s; the content fades in after them.</dd>
+          <dd>Every 3.2 s all cells cut together to the next word’s photos, with the same exposure, and that word lights up in the chain.</dd>
+          <dt>Details, popup</dt>
+          <dd>Open with the same cut. Hover photos swap instantly; nothing zooms.</dd>
+          <dt>Chain</dt>
+          <dd>The one thing that travels: ease-out, 380 ms plus 30 ms per em, never over 1.3 s.</dd>
           <dt>Reduced motion</dt>
-          <dd>Nothing travels. Pages cut, photos change more slowly.</dd>
+          <dd>No exposure flash. Pages and photos simply cut.</dd>
         </dl>
         <div class="ds-head">
           <div class="ds-demo is-playing" id="demo" aria-hidden="true">
             <p class="ds-demo__chain">S<span class="is-lit">HOP</span><span class="is-lit">EOPLE</span>VENTSPACE</p>
-            <div class="ds-demo__block"></div>
-            <div class="ds-demo__block"></div>
-            <div class="ds-demo__block"></div>
+            <div class="ds-demo__page">
+              <div class="ds-demo__block"></div>
+              <div class="ds-demo__block"></div>
+              <div class="ds-demo__block"></div>
+            </div>
           </div>
           <div class="ds-demo-actions">
-            <button class="btn" type="button" data-replay="1">Forward →</button>
-            <button class="btn" type="button" data-replay="-1">← Back</button>
+            <button class="btn" type="button" data-replay>Replay the cut</button>
           </div>
         </div>
       </div>
@@ -755,12 +730,14 @@
       <ol class="ds-changes">
         <li><strong>Form labels</strong><span class="ds-note">Were 11 px Barlow bold. Now mono 12 px like every other label.</span></li>
         <li><strong>Type scale</strong><span class="ds-note">One-off 11, 13 and 15 px sizes snapped to the 12 / 14 / 16 scale.</span></li>
-        <li><strong>Word tints</strong><span class="ds-note">Each word had a colour that was never shown. Removed: orange is the only accent.</span></li>
+        <li><strong>Word tints</strong><span class="ds-note">Each word had a colour that was never shown. Removed: there is one accent.</span></li>
         <li><strong>Unused tokens</strong><span class="ds-note">Moss, radius, slide and the old “more” button removed.</span></li>
         <li><strong>Events</strong><span class="ds-note">The add-to-calendar files are gone. Every event’s call to action is now “See More”, linking to Instagram.</span></li>
         <li><strong>Shop</strong><span class="ds-note">Categories are Body, Room and Mind. The intro and product text are set in mono. No “price on request”, no pickup note, no text-only list.</span></li>
         <li><strong>Selection frame</strong><span class="ds-note">Shop cards no longer get an outline; the open detail row says enough.</span></li>
-        <li><strong>Page change</strong><span class="ds-note">Now follows the direction the chain moves.</span></li>
+        <li><strong>Page change</strong><span class="ds-note">No more sliding and fading: a hard cut, a beat of black, then the page develops in still frames.</span></li>
+        <li><strong>Palette</strong><span class="ds-note">The browns stay; the orange accent is gone. What’s live is marked by the brightest tone, so the photos carry all the colour.</span></li>
+        <li><strong>Text size</strong><span class="ds-note">Ledes, titles and statements brought down to 16–22 px; only the chain and the footer name stay large.</span></li>
         <li><strong>Footer on phones</strong><span class="ds-note">Columns stack, so the address and email stop squeezing.</span></li>
         <li><strong>Visualizer</strong><span class="ds-note">New Home space and Site palette, built from the website’s homepage.</span></li>
       </ol>
@@ -840,16 +817,13 @@
         document.getElementById(btn.getAttribute("aria-controls")).classList.toggle("is-open", open);
       });
 
-      // Motion: replay a page change in either direction.
+      // Motion: replay the page cut.
       const demo = document.getElementById("demo");
-      document.querySelectorAll("[data-replay]").forEach((btn) =>
-        btn.addEventListener("click", () => {
-          demo.classList.remove("is-playing");
-          demo.style.setProperty("--dir", btn.dataset.replay);
-          void demo.offsetWidth;
-          demo.classList.add("is-playing");
-        })
-      );
+      document.querySelector("[data-replay]").addEventListener("click", () => {
+        demo.classList.remove("is-playing");
+        void demo.offsetWidth;
+        demo.classList.add("is-playing");
+      });
 
       // ---------- Slides ----------
 
@@ -863,17 +837,12 @@
       function show(i) {
         i = Math.max(0, Math.min(slides.length - 1, i));
         if (i === current) return;
-        deck.style.setProperty("--dir", i < current ? -1 : 1);
         const old = slides[current];
         if (old) {
-          old.classList.replace("is-current", "is-leaving");
-          clearTimeout(old.leaving);
-          old.leaving = setTimeout(() => old.classList.remove("is-leaving"), 400);
+          old.classList.remove("is-current");
           old.setAttribute("aria-hidden", "true");
         }
         const next = slides[i];
-        clearTimeout(next.leaving);
-        next.classList.remove("is-leaving");
         next.removeAttribute("aria-hidden");
         next.scrollTop = 0;
         next.classList.add("is-current");
