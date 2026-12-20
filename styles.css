@@ -176,7 +176,8 @@ body {
   padding: var(--gap) var(--gap) 0 var(--pad);
   color: var(--cream);
   color-scheme: light;
-  font-size: 16px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -198,7 +199,7 @@ body {
   margin-top: var(--gap);
 }
 
-.page h4 {
+:where(.page) h4 {
   font-size: 1em;
   font-weight: 600;
 }
@@ -247,7 +248,7 @@ body {
 .prose {
   max-width: 62ch;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: var(--fs-body);
   line-height: 1.75;
   color: var(--cream-dim);
 }
@@ -953,7 +954,7 @@ figcaption strong {
   width: 100%;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
-  font-size: 14px;
+  font-size: var(--fs-body);
 }
 
 .specs dt {
@@ -1116,7 +1117,7 @@ figcaption strong {
 
 .book__text {
   max-width: 48ch;
-  font-size: 14px;
+  font-size: var(--fs-body);
   line-height: 1.7;
   opacity: 0.8;
 }
@@ -1390,7 +1391,7 @@ figcaption strong {
 
 .cal-item__title {
   font-size: var(--fs-body);
-  font-weight: 500;
+  font-weight: normal;
   line-height: 1.25;
 }
 
