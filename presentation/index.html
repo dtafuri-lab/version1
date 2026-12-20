@@ -164,7 +164,7 @@
 
     // The website's homepage photos (images/sm/home/<word>-NN.jpg, counts as in ui.js).
     // UMBRIA and ARTS have none of their own, so they show the whole mix.
-    const HOME_PHOTOS = { shop: 13, people: 36, events: 23, space: 19, exhibitions: 5 };
+    const HOME_PHOTOS = { shop: 16, people: 35, events: 21, space: 22, exhibitions: 5 };
     const HOME_POOLS = {};
     for (const [word, n] of Object.entries(HOME_PHOTOS)) {
       HOME_POOLS[word] = Array.from({ length: n }, (_, i) => `sm/home/${word}-${String(i + 1).padStart(2, "0")}`);

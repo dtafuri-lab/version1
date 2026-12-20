@@ -16,6 +16,7 @@ const TRACKING = -0.02; // em
 const PAD = 0.25; // em between the frame edge and the active word
 const GAP = 0.6; // em of space before the chain repeats
 const MARGIN = 2; // em the chain travels off-screen before wrapping
+const SIZE = 0.85; // overall scale of the chain bands
 
 const NS = "http://www.w3.org/2000/svg";
 const frame = document.getElementById("frame");
@@ -84,7 +85,7 @@ function layout() {
   const space = WORDS.findIndex(({ word }) => word === "SPACE");
   const last = wordStart[space] + WORDS[space].word.length - 1;
   const need = (left[last] + adv[last] + PAD) * (0.88 / CAP_HEIGHT) + 2.1;
-  B = Math.round(Math.max(28, Math.min(130, Math.max(40, W * 0.066), (W + H) / need)));
+  B = Math.round(SIZE * Math.max(28, Math.min(130, Math.max(40, W * 0.066), (W + H) / need)));
   F = (B * 0.88) / CAP_HEIGHT;
   frame.style.setProperty("--band", `${B}px`);
   svg.style.fontSize = `${F}px`;

@@ -193,12 +193,12 @@
 
   // Photos come from Photography/<Category>, copied to images/sm/home/<category>-NN.jpg.
   // UMBRIA has none of its own, so it shows a mix of every category.
-  const HOME_PHOTOS = { shop: 13, people: 36, events: 23, space: 19, exhibitions: 5 };
+  const HOME_PHOTOS = { shop: 16, people: 35, events: 21, space: 22, exhibitions: 5 };
   const FLICKER = { umbria: [], arts: [] };
   for (const [name, n] of Object.entries(HOME_PHOTOS)) {
     FLICKER[name] = Array.from({ length: n }, (_, i) => `home/${name}-${String(i + 1).padStart(2, "0")}`);
   }
-  const WORD_MS = reduceMotion.matches ? 5000 : 3200;
+  const WORD_MS = reduceMotion.matches ? 6000 : 4200;
 
   const flicker = frame.querySelector(".flicker");
   if (flicker) {

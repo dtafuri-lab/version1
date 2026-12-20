@@ -40,6 +40,15 @@
   padding: 0;
 }
 
+/* No visible scrollbars anywhere; everything still scrolls */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
 html,
 body {
   height: 100%;
@@ -162,8 +171,6 @@ body {
   color-scheme: dark;
   font-size: 16px;
   line-height: 1.5;
-  scrollbar-width: thin;
-  scrollbar-color: var(--ink) transparent;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -913,6 +920,11 @@ figcaption strong {
   object-fit: cover;
 }
 
+/* Type tiles keep their own background in the detail view */
+.detail__gallery .media--type:first-child {
+  background: var(--ink);
+}
+
 .detail__body,
 .exhibition__body .detail__body {
   display: flex;
@@ -958,72 +970,46 @@ figcaption strong {
 
 /* ---------- Space ---------- */
 
-/* Photo with the invitation card pinned to its lower-left corner */
-.space-hero {
-  position: relative;
-  display: grid;
-}
-
+/* The page opens on a photo alone, with a one-line caption under it like a print label */
 .space-hero__media {
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 3 / 2;
 }
 
-.space-hero__card {
-  position: absolute;
-  left: var(--gap);
-  bottom: var(--gap);
-  display: grid;
-  gap: 0.9rem;
-  width: min(440px, calc(100% - var(--gap) * 2));
-  padding: clamp(18px, 2.4cqi, 32px);
-  background: var(--paper);
-  color: var(--frame);
-  color-scheme: light;
-}
-
-.space-hero__card .eyebrow {
-  color: inherit;
-  opacity: 0.7;
-}
-
-.space-hero__title {
-  font-family: var(--font-display);
-  font-size: var(--fs-title);
-  font-weight: normal;
-  line-height: 0.95;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
-}
-
-.space-hero__text {
-  max-width: 34ch;
-  font-size: 16px;
-  line-height: 1.45;
-}
-
-.space-hero__actions {
+.caption {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1.4rem;
-  margin-top: 0.4rem;
-}
-
-.space-hero .btn {
-  background: var(--frame);
-  color: var(--paper);
-}
-
-.space-hero .btn:hover {
-  background: #3a3027;
-  color: var(--paper);
-}
-
-.text-link {
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem 1.4rem;
+  margin-top: 0;
+  padding-top: 0.7rem;
   font-family: var(--font-mono);
-  font-size: var(--fs-meta);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+  font-size: var(--fs-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.caption__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4rem;
+}
+
+.caption__links :is(a, button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: none;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.caption__links :is(a, button):hover {
+  opacity: 0.6;
 }
 
 .space-about {
@@ -1108,14 +1094,10 @@ figcaption strong {
   text-transform: uppercase;
 }
 
-/* Booking call to action at the bottom of Space */
+/* Booking call to action at the bottom of Space, inside the same margins as every other section */
 .book {
-  --error: var(--error-on-light);
-  margin-inline: calc(var(--pad) * -1);
-  padding: clamp(32px, 5cqi, 72px) var(--pad);
-  background: var(--paper);
-  color: var(--frame);
-  color-scheme: light;
+  padding-top: clamp(24px, 3cqi, 40px);
+  border-top: 1px solid var(--ink);
   font-family: var(--font-mono);
 }
 
@@ -1126,7 +1108,7 @@ figcaption strong {
   gap: 1.4rem var(--pad);
   align-items: start;
   padding-bottom: clamp(24px, 3cqi, 40px);
-  border-bottom: 1px solid var(--rule-on-light);
+  border-bottom: 1px solid var(--line);
 }
 
 .book__title {
@@ -1152,14 +1134,14 @@ figcaption strong {
   padding: 0 1.6em;
   border: 1px solid currentColor;
   background: transparent;
-  color: var(--frame);
+  color: var(--cream);
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .book .btn:hover,
 .book .btn[aria-expanded="true"] {
-  background: var(--frame);
-  color: var(--paper);
+  background: var(--cream);
+  color: var(--frame);
 }
 
 .book .btn:active {
@@ -1181,17 +1163,6 @@ figcaption strong {
   .book__title {
     grid-row: auto;
   }
-
-  /* Card drops below the photo instead of covering it */
-  .space-hero__card {
-    position: static;
-    width: auto;
-  }
-}
-
-.page > .book + .site-footer {
-  margin-top: 0;
-  border-top: 1px solid var(--rule-on-light);
 }
 
 /* ---------- Shop ---------- */
