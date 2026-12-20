@@ -1,4 +1,4 @@
-// Page interactions: footer panels, expanders, in-place detail rows, shop, forms, newsletter popup.
+// Page interactions: footer panels, expanders, in-place detail rows, shop, forms.
 (() => {
   const frame = document.getElementById("frame");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -116,7 +116,11 @@
         li.querySelector(".cal-item__day").textContent = ev.date.getDate();
         li.querySelector(".cal-item__dow").textContent = fmt(ev.date, { weekday: "short" });
         li.querySelector(".cal-item__title").textContent = ev.title;
-        li.querySelector(".cal-item__meta").textContent = isUpcoming ? (n === 0 ? `Next · ${relative(ev.date)}` : relative(ev.date)) : fmt(ev.date, { month: "short", year: "numeric" });
+        const meta = li.querySelector(".cal-item__meta");
+        // Upcoming rows already show the weekday on the left; only the next one gets a line
+        if (!isUpcoming) meta.textContent = fmt(ev.date, { month: "short", year: "numeric" });
+        else if (n === 0) meta.textContent = `Next · ${relative(ev.date)}`;
+        else meta.remove();
         const more = Object.assign(document.createElement("a"), {
           className: "cal-item__add",
           href: calendar.dataset.instagram,
@@ -452,50 +456,4 @@
       submit.disabled = false;
     }
   });
-
-  // --- Newsletter card: opens on the homepage once per visit (until subscribed); reopened from the footer ---
-
-  const popup = document.getElementById("newsletter");
-  const KEY = "umbria-newsletter";
-  let dismissed = false;
-  let homeTimer = 0;
-
-  function openPopup(force) {
-    if (!popup || popup.open) return;
-    if (!force && (dismissed || store.get(KEY) === "subscribed")) return;
-    if (!force && document.activeElement?.matches("input, textarea, select")) {
-      setTimeout(() => openPopup(false), 10000);
-      return;
-    }
-    popup.querySelector(".form__status").textContent = "";
-    const prev = document.activeElement;
-    popup.show();
-    if (force) popup.querySelector("input").focus({ preventScroll: true });
-    // Auto-opened: don't take focus away from the page.
-    else if (prev && prev !== document.body) prev.focus({ preventScroll: true });
-    else document.activeElement?.blur();
-  }
-
-  if (popup) {
-    const onHome = () => frame.querySelector(".page.is-current")?.dataset.page === "umbria";
-    const scheduleHome = () => {
-      clearTimeout(homeTimer);
-      if (onHome()) homeTimer = setTimeout(() => onHome() && openPopup(false), 2500);
-    };
-    scheduleHome();
-    frame.addEventListener("wordchange", scheduleHome);
-    document.addEventListener("click", (e) => {
-      if (e.target.closest("[data-newsletter]")) openPopup(true);
-    });
-    addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && popup.open) popup.close();
-    });
-    popup.addEventListener("close", () => {
-      dismissed = true;
-    });
-    popup.addEventListener("sent", () => {
-      store.set(KEY, "subscribed");
-      setTimeout(() => popup.close(), 2200);
-    });
-  }
 })();

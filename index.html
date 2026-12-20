@@ -20,7 +20,7 @@
       img.hidden = true;
       const tile = img.closest(".media");
       if (!tile) return;
-      const titles = ".card__title, .detail__title, .exhibition__title, .event__title, figcaption strong, .popup__title";
+      const titles = ".card__title, .detail__title, .exhibition__title, .event__title, figcaption strong";
       let scope = tile;
       while (scope && !scope.querySelector(titles)) scope = scope.parentElement?.closest("li, figure, .detail, dialog");
       tile.dataset.title = scope?.querySelector(titles)?.textContent.trim() ?? "";
@@ -621,35 +621,17 @@
     <svg class="chain" id="chain" aria-hidden="true"></svg>
   </main>
 
-  <!-- Newsletter card, opened by ui.js -->
-  <dialog class="popup" id="newsletter" aria-labelledby="newsletter-title">
-    <form method="dialog"><button class="popup__close" aria-label="Close newsletter signup"></button></form>
-    <h2 class="popup__title" id="newsletter-title">Stay in the loop</h2>
-    <figure class="popup__media media"><img src="images/sm/heart-light.jpg" alt=""></figure>
-    <p class="popup__text">Openings, events and new pieces. One email a month.</p>
-    <!-- Set action="" to your newsletter provider's form URL -->
-    <form class="popup__form" data-form="newsletter" action="" method="post" novalidate data-success="You’re on the list.">
-      <div class="field">
-        <label class="sr-only" for="newsletter-email">Email</label>
-        <input id="newsletter-email" name="email" type="email" autocomplete="email" placeholder="Enter your email" required>
-        <p class="field__error"></p>
-      </div>
-      <button class="popup__submit" type="submit">Submit</button>
-      <p class="form__status" role="status"></p>
-    </form>
-  </dialog>
-
   <!-- Appended to the bottom of every page; ids are made unique per page by ui.js -->
   <template id="footer-template">
     <footer class="site-footer">
       <div class="site-footer__top">
         <!-- Set action="" to your newsletter provider's form URL -->
         <form class="footer-signup" data-form="newsletter" action="" method="post" novalidate data-success="You’re on the list.">
-          <h3 class="eyebrow">Newsletter</h3>
-          <p class="footer-signup__title">Openings, events and new pieces. One email a month.</p>
+          <h3 class="eyebrow">Mailing list</h3>
+          <p class="footer-signup__title">Once a month: what’s opening, who’s playing, what’s new in the shop.</p>
           <div class="field footer-signup__row">
             <label><span class="sr-only">Email</span><input name="email" type="email" autocomplete="email" placeholder="Your email" required></label>
-            <button class="footer-signup__submit" type="submit">Sign up ↗</button>
+            <button class="footer-signup__submit" type="submit">Send me mail ↗</button>
             <p class="field__error"></p>
           </div>
           <p class="form__status" role="status"></p>
@@ -749,7 +731,7 @@
         </div>
       </div>
 
-      <p class="site-footer__mark" aria-hidden="true">Umbria Arts</p>
+      <p class="site-footer__mark" aria-hidden="true"><span>U</span></p>
       <p class="site-footer__base"><span>© 2027 Umbria Arts</span><span>An art space inside a reclaimed wood lumberyard</span><button class="bw-dot" type="button" data-bw aria-pressed="false" aria-label="Black and white" title="Black and white"></button></p>
     </footer>
   </template>

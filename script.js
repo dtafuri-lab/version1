@@ -87,7 +87,9 @@ function layout() {
   const need = (left[last] + adv[last] + PAD) * (0.88 / CAP_HEIGHT) + 2.1;
   B = Math.round(SIZE * Math.max(28, Math.min(130, Math.max(40, W * 0.066), (W + H) / need)));
   F = (B * 0.88) / CAP_HEIGHT;
+  // --inset is where the active word starts, so page content aligns with it.
   frame.style.setProperty("--band", `${B}px`);
+  document.documentElement.style.setProperty("--inset", `${Math.round(PAD * F)}px`);
   svg.style.fontSize = `${F}px`;
   // Letters before the active word slide out under this edge.
   svg.style.clipPath = `inset(0 0 0 ${(PAD + 0.02) * F}px)`;

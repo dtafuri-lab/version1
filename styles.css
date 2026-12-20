@@ -1,22 +1,27 @@
 @charset "utf-8";
 
 :root {
-  /* Palette: charred timber, sawdust and paper, with no accent hue. Live or pointed-at = the brightest tone */
-  --frame: #15120f;
-  --ink: #c9b596;
-  --ink-active: #f5eee2;
+  /* Palette: a sawdust-paper ground with charred-timber type, and a black footer.
+     Live or pointed-at = the darkest tone */
+  --frame: #ebe2d2;
+  --chain: var(--ink);
+  --ink: #8f7d63;
+  --ink-active: #15120f;
   --accent: var(--ink-active);
   --ink-hover: var(--accent);
   --paper: #ebe2d2;
+  --night: #15120f;
   --page: var(--paper);
-  --cream: #efe7da;
-  --cream-dim: rgba(239, 231, 218, 0.66);
-  --line: rgba(201, 181, 150, 0.22);
-  --surface: rgba(201, 181, 150, 0.07);
-  --placeholder: #241f1a;
+  --cream: #15120f;
+  --cream-dim: rgba(21, 18, 15, 0.66);
+  --line: rgba(21, 18, 15, 0.16);
+  --surface: rgba(21, 18, 15, 0.05);
+  --placeholder: #ddd3c1;
   --rule-on-light: rgba(21, 18, 15, 0.22);
-  --error: #f0a07a;
+  --rule-on-dark: rgba(235, 226, 210, 0.25);
+  --error: #a3330f;
   --error-on-light: #a3330f;
+  --error-on-dark: #f0a07a;
   /* Type: small and even. Display for titles, mono for reading, labels and meta, Barlow for names and inputs */
   --fs-label: 12px;
   --fs-meta: 14px;
@@ -101,11 +106,11 @@ body {
 }
 
 .ch text {
-  fill: var(--ink);
+  fill: var(--chain);
 }
 
 .ch.is-active text {
-  fill: var(--ink-active);
+  fill: var(--accent);
 }
 
 .ch.is-flash text {
@@ -161,14 +166,16 @@ body {
 
 /* ---------- Pages ---------- */
 
+/* Tight to the bands: the left edge lines up with the first letter of the active word,
+   and the top and right sit one photo-gap from the bands */
 .page {
-  --pad: clamp(16px, 3.2cqi, 44px);
+  --pad: max(14px, var(--inset, 24px));
   --section: clamp(56px, 8cqi, 120px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--pad) var(--pad) 0;
+  padding: var(--gap) var(--gap) 0 var(--pad);
   color: var(--cream);
-  color-scheme: dark;
+  color-scheme: light;
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -289,7 +296,7 @@ figcaption strong {
   padding: 0 1.4em;
   border: 0;
   border-radius: 0;
-  background: var(--ink);
+  background: var(--cream);
   color: var(--frame);
   font-family: var(--font-mono);
   font-size: var(--fs-label);
@@ -301,7 +308,7 @@ figcaption strong {
 
 .btn:hover,
 .btn.is-done {
-  background: var(--cream);
+  background: #4a3f33;
 }
 
 .btn:active {
@@ -311,15 +318,6 @@ figcaption strong {
 .btn:disabled {
   opacity: 0.6;
   cursor: progress;
-}
-
-.btn--dark {
-  background: var(--frame);
-  color: var(--cream);
-}
-
-.btn--dark:hover {
-  background: #2b241d;
 }
 
 /* A plus that turns into a cross when its button is expanded */
@@ -351,8 +349,7 @@ figcaption strong {
   transform: rotate(45deg);
 }
 
-.detail__close,
-.popup__close {
+.detail__close {
   position: absolute;
   top: 10px;
   right: 10px;
@@ -362,15 +359,13 @@ figcaption strong {
   border: 0;
   border-radius: 50%;
   background: rgba(21, 18, 15, 0.72);
-  color: var(--cream);
+  color: var(--paper);
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
 .detail__close::before,
-.detail__close::after,
-.popup__close::before,
-.popup__close::after {
+.detail__close::after {
   content: "";
   position: absolute;
   top: 50%;
@@ -382,13 +377,11 @@ figcaption strong {
   transform: rotate(45deg);
 }
 
-.detail__close::after,
-.popup__close::after {
+.detail__close::after {
   transform: rotate(-45deg);
 }
 
-.detail__close:hover,
-.popup__close:hover {
+.detail__close:hover {
   background: var(--ink-hover);
   color: var(--frame);
 }
@@ -905,7 +898,7 @@ figcaption strong {
 .detail__gallery .media:first-child {
   grid-column: 1 / -1;
   aspect-ratio: 4 / 3;
-  background: #0d0b09;
+  background: var(--placeholder);
 }
 
 .detail__gallery .media:first-child img {
@@ -1367,11 +1360,10 @@ figcaption strong {
 
 .cal-item {
   display: grid;
-  grid-template-columns: 3.4em minmax(0, 1fr) auto;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.4rem 1.2rem;
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--line);
+  padding: 1.1rem 0;
 }
 
 .cal-item__date {
@@ -1382,7 +1374,7 @@ figcaption strong {
 
 .cal-item__day {
   font-family: var(--font-display);
-  font-size: var(--fs-title);
+  font-size: clamp(36px, 3.6cqi, 52px);
   letter-spacing: -0.02em;
   color: var(--ink-active);
 }
@@ -1471,7 +1463,7 @@ figcaption strong {
   }
 
   .cal-item {
-    grid-template-columns: 3em minmax(0, 1fr);
+    grid-template-columns: 4.5rem minmax(0, 1fr);
   }
 
   .cal-item__add {
@@ -1593,20 +1585,21 @@ figcaption strong {
   aspect-ratio: 4 / 5;
 }
 
-/* ---------- Footer: newsletter + photo, four ruled columns, then the name set across the full width ---------- */
+/* ---------- Footer: black, with newsletter + photo, four ruled columns, then a big U ---------- */
 
 .page > .site-footer {
   margin-top: var(--section);
 }
 
 .site-footer {
-  --error: var(--error-on-light);
+  --error: var(--error-on-dark);
+  --rule-on-light: var(--rule-on-dark);
   container-type: inline-size;
-  margin-inline: calc(var(--pad) * -1);
-  padding: calc(var(--pad) * 1.4) var(--pad) var(--pad);
-  background: var(--paper);
-  color: var(--frame);
-  color-scheme: light;
+  margin-inline: calc(var(--pad) * -1) calc(var(--gap) * -1);
+  padding: calc(var(--pad) * 1.4) var(--gap) var(--pad) var(--pad);
+  background: var(--night);
+  color: var(--paper);
+  color-scheme: dark;
   font-family: var(--font-mono);
   font-size: var(--fs-meta);
   line-height: 1.6;
@@ -1662,7 +1655,7 @@ figcaption strong {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   margin-top: auto;
-  border-bottom: 1.5px solid var(--frame);
+  border-bottom: 1.5px solid currentColor;
 }
 
 .footer-signup__row label {
@@ -1720,12 +1713,6 @@ figcaption strong {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: calc(var(--pad) * 1.4) var(--pad);
-}
-
-/* Each column hangs from its own rule */
-.site-footer__cols > div {
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--frame);
 }
 
 .site-footer__cols p + p {
@@ -1792,8 +1779,6 @@ figcaption strong {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 1rem var(--pad);
   margin-top: var(--pad);
-  padding-top: var(--pad);
-  border-top: 1px solid var(--rule-on-light);
   font-size: var(--fs-meta);
 }
 
@@ -1805,16 +1790,23 @@ figcaption strong {
   margin-top: 0.6em;
 }
 
-/* The name runs edge to edge, like the chain above it */
+/* Just the U: the chain's first letter, set big */
 .site-footer__mark {
   margin-top: calc(var(--pad) * 1.6);
   font-family: var(--font-display);
-  font-size: 12.6cqi;
-  line-height: 0.78;
-  letter-spacing: -0.03em;
+  font-size: 26cqi;
+  line-height: 0.74;
   text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
+}
+
+/* Hovering the U turns it half a turn in place */
+.site-footer__mark span {
+  display: inline-block;
+  transition: transform 0.6s var(--ease);
+}
+
+.site-footer__mark span:hover {
+  transform: rotate(180deg);
 }
 
 .site-footer__base {
@@ -1824,8 +1816,6 @@ figcaption strong {
   align-items: center;
   gap: 0.4rem 1rem;
   margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--rule-on-light);
   font-size: var(--fs-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1873,13 +1863,11 @@ figcaption strong {
 }
 
 /* Black-and-white palette, toggled by the dot in the footer */
-.frame,
-.popup {
+.frame {
   transition: filter 0.6s ease;
 }
 
-.is-bw .frame,
-.is-bw .popup {
+.is-bw .frame {
   filter: grayscale(1);
 }
 
@@ -1907,132 +1895,6 @@ figcaption strong {
   content: "";
   position: absolute;
   inset: -14px;
-}
-
-/* ---------- Newsletter card (centred, non-modal): title, picture, then ruled email + submit rows ---------- */
-
-.popup {
-  --error: var(--error-on-light);
-  --rule: 1.5px solid var(--frame);
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  width: min(400px, calc(100vw - 32px));
-  max-height: calc(100svh - 32px);
-  margin: auto;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: var(--paper);
-  color: var(--frame);
-  color-scheme: light;
-  font-family: var(--font-mono);
-  text-align: center;
-  overflow: auto;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
-}
-
-.popup[open] {
-  animation: view-expose 0.7s steps(1, end);
-}
-
-.popup__title {
-  padding: 24px 56px 16px;
-  font-family: var(--font-display);
-  font-size: var(--fs-title);
-  line-height: 1;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-}
-
-.popup__media {
-  aspect-ratio: 4 / 3;
-  margin: 0 24px;
-}
-
-.popup__text {
-  padding: 16px 24px 20px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-meta);
-  line-height: 1.6;
-}
-
-.popup__close {
-  top: 8px;
-  right: 8px;
-  background: none;
-  color: var(--frame);
-}
-
-.popup__close:hover {
-  background: var(--frame);
-  color: var(--paper);
-}
-
-.popup__form {
-  display: grid;
-}
-
-.popup__form .field {
-  display: block;
-  border-top: var(--rule);
-}
-
-.popup__form .field:focus-within {
-  background: rgba(0, 0, 0, 0.06);
-}
-
-.popup__form .field input,
-.popup__form .field input:focus {
-  min-height: 56px;
-  padding: 0 16px;
-  border: 0;
-  box-shadow: none;
-  font-size: var(--fs-body);
-  text-align: center;
-}
-
-.popup__form .field input::placeholder {
-  color: inherit;
-  opacity: 0.6;
-}
-
-.popup__form .field__error {
-  padding: 0 16px 10px;
-}
-
-.popup__submit {
-  width: 100%;
-  min-height: 56px;
-  border: 0;
-  border-top: var(--rule);
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: var(--fs-label);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.popup__submit:hover,
-.popup__submit:focus-visible {
-  outline: none;
-  background: var(--frame);
-  color: var(--paper);
-}
-
-.popup__submit:disabled {
-  opacity: 0.5;
-  cursor: wait;
-}
-
-.popup__form .form__status {
-  max-width: none;
-  padding: 12px 16px;
-  border-top: var(--rule);
-  font-family: var(--font-mono);
-  font-size: var(--fs-meta);
 }
 
 /* ---------- Responsive: based on the stage width ---------- */
@@ -2107,9 +1969,12 @@ figcaption strong {
   /* No exposure flash: pages and photos simply cut */
   .view.is-current,
   .flicker__slot img,
-  .xgrid__detail,
-  .popup[open] {
+  .xgrid__detail {
     animation: none;
+  }
+
+  .site-footer__mark span {
+    transition: none;
   }
 }
 
