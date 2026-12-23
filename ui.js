@@ -391,7 +391,8 @@
 
   const shop = frame.querySelector('.page[data-page="shop"]');
   if (shop) {
-    const pieces = [...shop.querySelectorAll(".products > .xgrid__item")];
+    const grid = shop.querySelector(".products");
+    let pieces = [...grid.querySelectorAll(":scope > .xgrid__item")];
     const count = shop.querySelector("[data-count]");
 
     shop.addEventListener("click", (e) => {
@@ -402,6 +403,139 @@
       const filter = btn.dataset.filter;
       for (const piece of pieces) piece.hidden = !!filter && piece.dataset.category !== filter;
       count.textContent = pieces.filter((p) => !p.hidden).length;
+    });
+
+    // Live products from Shopify (Storefront API). The hand-written list above stays if this fails.
+    const SHOPIFY = { domain: "ede509-d2.myshopify.com", token: "c3e61756357131cdf9bb486c3b5e34e2", version: "2025-01" };
+    // Shopify collection handle -> site filter
+    const CATEGORY = { body: "body", mind: "mind", space: "room" };
+    const LABEL = { body: "Body", mind: "Mind", room: "Room" };
+
+    const shopify = (query, variables) =>
+      fetch(`https://${SHOPIFY.domain}/api/${SHOPIFY.version}/graphql.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": SHOPIFY.token },
+        body: JSON.stringify({ query, variables }),
+      })
+        .then((r) => r.json())
+        .then((r) => {
+          if (r.errors) throw new Error(r.errors[0].message);
+          return r.data;
+        });
+
+    const money = ({ amount, currencyCode }) =>
+      new Intl.NumberFormat("en-US", { style: "currency", currency: currencyCode }).format(amount);
+
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    };
+
+    const typeTile = (title, cls) => {
+      const tile = el("span", `media ${cls} media--type`);
+      tile.setAttribute("aria-hidden", "true");
+      tile.append(el("span", null, title));
+      return tile;
+    };
+
+    function productItem(p) {
+      const category = p.collections.nodes.map((c) => CATEGORY[c.handle]).find(Boolean) ?? "";
+      const sub = [LABEL[category], p.vendor !== "Umbria Arts" ? p.vendor : ""].filter(Boolean).join(" · ");
+      const price = money(p.priceRange.minVariantPrice);
+      const images = p.images.nodes;
+
+      const li = el("li", "xgrid__item");
+      li.dataset.category = category;
+
+      const card = el("button", "card");
+      card.type = "button";
+      card.setAttribute("aria-expanded", "false");
+      let thumb;
+      if (images[0]) {
+        thumb = el("span", "media media--portrait");
+        thumb.append(Object.assign(document.createElement("img"), { src: images[0].small, alt: "", loading: "lazy" }));
+      } else thumb = typeTile(p.title, "media--portrait");
+      const meta = el("span", "card__meta");
+      meta.append(el("span", "card__title", p.title), el("span", "card__aside", p.availableForSale ? price : "Sold out"));
+      card.append(thumb, meta);
+      if (sub) card.append(el("span", "card__sub", sub));
+
+      // Detail row content lives in a <template>, the same as the hand-written products
+      const tpl = document.createElement("template");
+      const gallery = el("div", `detail__gallery${images.length > 1 ? "" : " detail__gallery--single"}`);
+      if (images.length) {
+        for (const img of images) {
+          const fig = el("figure", "media");
+          fig.append(Object.assign(document.createElement("img"), { src: img.large, alt: img.altText || p.title, loading: "lazy" }));
+          gallery.append(fig);
+        }
+      } else {
+        const tile = el("div", "media media--type");
+        tile.setAttribute("aria-hidden", "true");
+        tile.append(el("span", null, p.title));
+        gallery.append(tile);
+      }
+      const body = el("div", "detail__body");
+      if (sub) body.append(el("p", "eyebrow", sub));
+      body.append(el("h3", "detail__title", p.title), el("p", "detail__price", price));
+      if (p.description) {
+        const prose = el("div", "prose");
+        prose.append(el("p", null, p.description));
+        body.append(prose);
+      }
+      const variant = p.variants.nodes[0];
+      if (p.availableForSale && variant) {
+        const buy = el("button", "btn", "Buy ↗");
+        buy.type = "button";
+        buy.dataset.buy = variant.id;
+        body.append(buy);
+      } else body.append(el("p", "detail__price", "Sold out"));
+      tpl.content.append(gallery, body);
+      li.append(card, tpl);
+      return li;
+    }
+
+    shopify(`{
+      products(first: 100, sortKey: CREATED_AT, reverse: true) {
+        nodes {
+          title vendor description availableForSale
+          priceRange { minVariantPrice { amount currencyCode } }
+          collections(first: 10) { nodes { handle } }
+          images(first: 6) { nodes { altText small: url(transform: { maxWidth: 800 }) large: url(transform: { maxWidth: 1600 }) } }
+          variants(first: 1) { nodes { id } }
+        }
+      }
+    }`)
+      .then(({ products }) => {
+        if (!products.nodes.length) return;
+        closeDetail();
+        pieces = products.nodes.map(productItem);
+        grid.replaceChildren(...pieces);
+        shop.querySelector('[data-filter][aria-pressed="true"]')?.click();
+        count.textContent = pieces.filter((p) => !p.hidden).length;
+      })
+      .catch((err) => console.warn("Shopify products could not be loaded:", err));
+
+    // Buy: make a one-item Shopify cart and go straight to its checkout
+    shop.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-buy]");
+      if (!btn) return;
+      btn.disabled = true;
+      btn.textContent = "Opening checkout…";
+      shopify(
+        `mutation ($lines: [CartLineInput!]!) { cartCreate(input: { lines: $lines }) { cart { checkoutUrl } userErrors { message } } }`,
+        { lines: [{ merchandiseId: btn.dataset.buy, quantity: 1 }] }
+      )
+        .then(({ cartCreate }) => {
+          if (!cartCreate.cart) throw new Error(cartCreate.userErrors[0]?.message);
+          location.href = cartCreate.cart.checkoutUrl;
+        })
+        .catch(() => {
+          btn.disabled = false;
+          btn.textContent = "Something went wrong, try again";
+        });
     });
   }
 
