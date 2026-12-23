@@ -214,7 +214,8 @@
   if (flicker) {
     const order = WORDS.map(({ word }) => word.toLowerCase());
     const liveWords = WORDS.flatMap(({ soon }, k) => (soon ? [] : [k]));
-    const src = (photo) => `images/sm/${photo}.jpg`;
+    // The Shopify theme defines window.assetUrl to point at its CDN
+    const src = (photo) => (window.assetUrl ?? ((p) => `images/${p}`))(`sm/${photo}.jpg`);
     // A single cell: one photo at a time, cycling through the categories with the chain
     const slots = Array.from({ length: 1 }, () => {
       const slot = document.createElement("div");
