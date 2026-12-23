@@ -23,6 +23,7 @@
   --error-on-light: #a3330f;
   --error-on-dark: #f0a07a;
   /* Type: small and even. Display for titles, mono for reading, labels and meta, Barlow for names and inputs */
+  --fs-mono: 14px; /* one size for all typewriter (mono) text */
   --fs-label: 12px;
   --fs-meta: 14px;
   --fs-body: 16px;
@@ -177,7 +178,7 @@ body {
   color: var(--cream);
   color-scheme: light;
   font-family: var(--font-mono);
-  font-size: var(--fs-body);
+  font-size: var(--fs-mono);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -224,7 +225,7 @@ body {
 
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   font-weight: normal;
   line-height: 1.3;
   letter-spacing: 0.12em;
@@ -235,7 +236,7 @@ body {
 .lede {
   max-width: 52ch;
   font-family: var(--font-mono);
-  font-size: var(--fs-body);
+  font-size: var(--fs-mono);
   line-height: 1.55;
   text-wrap: pretty;
 }
@@ -248,7 +249,7 @@ body {
 .prose {
   max-width: 62ch;
   font-family: var(--font-mono);
-  font-size: var(--fs-body);
+  font-size: var(--fs-mono);
   line-height: 1.75;
   color: var(--cream-dim);
 }
@@ -275,7 +276,7 @@ body {
 figcaption {
   margin-top: 0.7em;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: var(--fs-mono);
   line-height: 1.4;
   color: var(--cream-dim);
 }
@@ -300,7 +301,7 @@ figcaption strong {
   background: var(--cream);
   color: var(--frame);
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
@@ -438,7 +439,7 @@ figcaption strong {
 
 .field label {
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   opacity: 0.75;
@@ -522,7 +523,7 @@ figcaption strong {
 
 .range-value {
   font-family: inherit;
-  font-size: 16px;
+  font-size: var(--fs-mono);
   letter-spacing: 0.04em;
   opacity: 1;
 }
@@ -594,7 +595,7 @@ figcaption strong {
 .addons legend {
   padding: 0;
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   opacity: 0.75;
@@ -625,7 +626,7 @@ figcaption strong {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.2rem 1rem;
-  font-size: 16px;
+  font-size: var(--fs-mono);
 }
 
 .addon__price {
@@ -658,7 +659,7 @@ figcaption strong {
 .addon__unit {
   min-width: 2.2em;
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   opacity: 0.6;
@@ -768,7 +769,7 @@ figcaption strong {
   display: grid;
   place-items: center;
   font-family: var(--font-mono);
-  font-size: var(--fs-meta);
+  font-size: var(--fs-mono);
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: #6e5240;
@@ -942,7 +943,7 @@ figcaption strong {
   width: 100%;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
-  font-size: var(--fs-body);
+  font-size: var(--fs-mono);
 }
 
 .specs dt {
@@ -966,7 +967,7 @@ figcaption strong {
   margin-top: 0;
   padding-top: 0.7rem;
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink);
@@ -1058,7 +1059,7 @@ figcaption strong {
   max-width: 900px;
   gap: 0;
   padding-top: 0;
-  font-size: var(--fs-body);
+  font-size: var(--fs-mono);
 }
 
 .specs--wide dt,
@@ -1070,7 +1071,7 @@ figcaption strong {
 .specs--wide dt {
   padding-right: 2rem;
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   font-weight: 400;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1105,7 +1106,7 @@ figcaption strong {
 
 .book__text {
   max-width: 48ch;
-  font-size: var(--fs-body);
+  font-size: var(--fs-mono);
   line-height: 1.7;
   opacity: 0.8;
 }
@@ -1222,7 +1223,7 @@ figcaption strong {
 .shop__count {
   padding-bottom: 0.7rem;
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink);
@@ -1249,7 +1250,7 @@ figcaption strong {
   flex-wrap: wrap;
   row-gap: 0.2em;
   font-family: var(--font-mono);
-  font-size: var(--fs-meta);
+  font-size: var(--fs-mono);
   font-weight: 400;
 }
 
@@ -1259,7 +1260,7 @@ figcaption strong {
 
 .products .card__aside {
   font-family: var(--font-mono);
-  font-size: var(--fs-meta);
+  font-size: var(--fs-mono);
   font-weight: 400;
 }
 
@@ -1335,7 +1336,7 @@ figcaption strong {
 
 .calendar__count {
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   vertical-align: super;
   color: var(--ink);
 }
@@ -1353,7 +1354,7 @@ figcaption strong {
   align-self: start;
   padding-top: 1.1rem;
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   font-weight: normal;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1388,14 +1389,14 @@ figcaption strong {
 .cal-item__dow {
   margin-top: 0.3em;
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink);
 }
 
 .cal-item__title {
-  font-size: var(--fs-body);
+  font-size: var(--fs-mono);
   font-weight: normal;
   line-height: 1.25;
 }
@@ -1403,7 +1404,7 @@ figcaption strong {
 .cal-item__meta {
   margin-top: 0.3rem;
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink);
@@ -1439,7 +1440,7 @@ figcaption strong {
   padding: 0 0.9em;
   border: 1px solid var(--line);
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   letter-spacing: 0.12em;
   text-decoration: none;
   text-transform: uppercase;
@@ -1533,7 +1534,7 @@ figcaption strong {
 
 .exhibition__status {
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--cream-dim);
@@ -1568,7 +1569,7 @@ figcaption strong {
 
 .exhibition__artists {
   font-family: var(--font-mono);
-  font-size: var(--fs-meta);
+  font-size: var(--fs-mono);
   color: var(--cream-dim);
 }
 
@@ -1614,7 +1615,7 @@ figcaption strong {
   color: var(--paper);
   color-scheme: dark;
   font-family: var(--font-mono);
-  font-size: var(--fs-meta);
+  font-size: var(--fs-mono);
   line-height: 1.6;
 }
 
@@ -1683,7 +1684,7 @@ figcaption strong {
   border: 0;
   box-shadow: none;
   font-family: var(--font-mono);
-  font-size: var(--fs-meta);
+  font-size: var(--fs-mono);
 }
 
 .footer-signup__row input::placeholder {
@@ -1703,7 +1704,7 @@ figcaption strong {
   background: none;
   color: inherit;
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
@@ -1820,7 +1821,7 @@ figcaption strong {
   align-items: center;
   gap: 0.4rem 1rem;
   margin-top: 1rem;
-  font-size: var(--fs-label);
+  font-size: var(--fs-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
