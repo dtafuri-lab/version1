@@ -2,20 +2,6 @@
 (() => {
   const frame = document.getElementById("frame");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const store = {
-    get: (k) => {
-      try {
-        return localStorage.getItem(k);
-      } catch {
-        return null;
-      }
-    },
-    set: (k, v) => {
-      try {
-        localStorage.setItem(k, v);
-      } catch {}
-    },
-  };
 
   const reveal = (el, delay = 0) =>
     setTimeout(() => el.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "nearest" }), delay);
@@ -166,21 +152,6 @@
       });
     });
   }
-
-  // --- Black-and-white palette: the dot in every footer toggles it; remembered between visits ---
-
-  const BW_KEY = "umbria-bw";
-  const syncBw = () => {
-    const on = document.documentElement.classList.contains("is-bw");
-    frame.querySelectorAll("[data-bw]").forEach((dot) => dot.setAttribute("aria-pressed", on));
-  };
-  syncBw();
-  frame.addEventListener("click", (e) => {
-    if (!e.target.closest("[data-bw]")) return;
-    const on = document.documentElement.classList.toggle("is-bw");
-    store.set(BW_KEY, on ? "on" : "off");
-    syncBw();
-  });
 
   // --- Range sliders: show the live value in the label's <output> ---
 

@@ -9,9 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Azeret+Mono:wght@400&family=Barlow:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="styles.css?v=5">
-  <!-- Apply the saved black-and-white palette before first paint -->
-  <script>try { if (localStorage.getItem("umbria-bw") === "on") document.documentElement.classList.add("is-bw"); } catch {}</script>
+  <link rel="stylesheet" href="styles.css?v=6">
   <!-- Missing photos: hide the broken image, keep the title in the tile and mark it MISSING -->
   <script>
     addEventListener("error", (e) => {
@@ -27,8 +25,8 @@
       tile.classList.add("is-missing");
     }, true);
   </script>
-  <script src="script.js?v=5" defer></script>
-  <script src="ui.js?v=5" defer></script>
+  <script src="script.js?v=6" defer></script>
+  <script src="ui.js?v=6" defer></script>
 </head>
 <body>
   <main class="frame" id="frame">
@@ -727,7 +725,7 @@
       </div>
 
       <p class="site-footer__mark"><img src="images/logo.png" width="56" height="51" alt="Umbria Arts"></p>
-      <p class="site-footer__base"><span>© 2027 Umbria Arts</span><span>An art space inside a reclaimed wood lumberyard</span><button class="bw-dot" type="button" data-bw aria-pressed="false" aria-label="Black and white" title="Black and white"></button></p>
+      <p class="site-footer__base"><span>© 2027 Umbria Arts</span><span>An art space inside a reclaimed wood lumberyard</span></p>
     </footer>
   </template>
 </body>
