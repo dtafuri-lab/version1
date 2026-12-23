@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Azeret+Mono:wght@400&family=Barlow:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
   <!-- Apply the saved black-and-white palette before first paint -->
   <script>try { if (localStorage.getItem("umbria-bw") === "on") document.documentElement.classList.add("is-bw"); } catch {}</script>
   <!-- Missing photos: hide the broken image, keep the title in the tile and mark it MISSING -->
@@ -27,8 +27,8 @@
       tile.classList.add("is-missing");
     }, true);
   </script>
-  <script src="script.js" defer></script>
-  <script src="ui.js" defer></script>
+  <script src="script.js?v=3" defer></script>
+  <script src="ui.js?v=3" defer></script>
 </head>
 <body>
   <main class="frame" id="frame">
@@ -163,7 +163,7 @@
 
         <figure class="space-hero">
           <span class="media space-hero__media">
-            <img src="images/space-lumber.jpg" srcset="images/sm/space-lumber.jpg 800w, images/space-lumber.jpg 1600w" sizes="(max-width: 800px) 100vw, 90vw" alt="Stacks of reclaimed lumber inside the warehouse, with the yard door open">
+            <img src="images/space-dinner.jpg" srcset="images/sm/space-dinner.jpg 800w, images/space-dinner.jpg 1600w" sizes="(max-width: 800px) 100vw, 90vw" alt="A long candlelit dinner table under paper lanterns, surrounded by stacks of reclaimed lumber">
           </span>
           <figcaption class="caption">
             <span>The warehouse, 5100 Umbria Street, Philadelphia</span>
@@ -179,7 +179,7 @@
           <div class="prose">
             <p>Situated within Philadelphia’s only reclaimed wood lumberyard, the space features an open, flexible layout that can accommodate a wide range of events.</p>
             <p>Original lumberyard beams surround the showroom, creating a distinctive industrial setting for dinners, performances, celebrations, exhibitions, photo shoots, and private events.</p>
-            <p>Adjacent to the showroom, a large industrial canopy and 3,000-square-foot mini forest provide additional outdoor space.</p>
+            <p>Adjacent to the showroom, a large industrial canopy and 3,700-square-foot mini forest provide additional outdoor space.</p>
           </div>
         </div>
 
@@ -200,8 +200,8 @@
             </li>
             <li>
               <figure>
-                <span class="media media--portrait"><img src="images/sm/space-forest.jpg" alt="Visitors in the lumberyard in front of the trees of the mini forest" loading="lazy"></span>
-                <figcaption><span class="trio__num">03</span><strong>The forest</strong>A 3,000-square-foot mini forest, just outside the showroom.</figcaption>
+                <span class="media media--portrait"><img src="images/sm/space-forest-native.jpg" alt="Two people talking among young trees and wood chips in the mini forest" loading="lazy"></span>
+                <figcaption><span class="trio__num">03</span><strong>The forest</strong>A 3,700-square-foot miniature forest cultivated with native trees and plants, just outside the showroom.</figcaption>
               </figure>
             </li>
           </ol>
@@ -223,8 +223,6 @@
             <dd>No smoking (except in smoking area). No entry to blocked off areas.</dd>
             <dt>Catering</dt>
             <dd>Outside catering allowed.</dd>
-            <dt>Included</dt>
-            <dd>Firewood. Tables and chairs can be included.</dd>
             <dt>Parking</dt>
             <dd>15–20 free spaces on site, plus plenty of free street parking.</dd>
           </dl>
@@ -325,8 +323,8 @@
         <h2 class="sr-only" id="shop-title">Shop</h2>
 
         <div class="shop-intro">
-          <figure class="media media--banner">
-            <img src="images/showroom.jpg" srcset="images/sm/showroom.jpg 800w, images/showroom.jpg 1600w" sizes="(max-width: 800px) 100vw, 80vw" alt="The showroom with shelves of objects, a white plinth and clothing racks" loading="lazy">
+          <figure class="media shop-intro__media">
+            <img src="images/shop-plinth.jpg" srcset="images/sm/shop-plinth.jpg 1000w, images/shop-plinth.jpg 1600w" sizes="(max-width: 700px) 100vw, 40vw" alt="A pale sculpture on a pink plinth in front of wooden shelves of ceramics in the showroom" loading="lazy">
           </figure>
           <p class="lede">A considered selection of art, objects, books, and design from our showroom.</p>
         </div>
@@ -577,10 +575,6 @@
       <!-- ===================== EVENTS ===================== -->
       <section class="view page" data-page="events" aria-labelledby="events-title">
         <h2 class="sr-only" id="events-title">Events</h2>
-        <header class="page-head">
-          <p class="lede">Umbria Arts maintains an ongoing program of public events and gatherings, including projects developed in-house and collaborations with independent artists, organizers, and cultural producers.</p>
-        </header>
-
         <!-- data-instagram: every event's "See More" links here; check the handle before going live -->
         <div class="calendar" data-calendar data-instagram="https://www.instagram.com/umbriaarts/">
           <div class="calendar__main">
@@ -610,6 +604,7 @@
             <li data-date="2026-12-13">Larry Heard Book Release Party</li>
             <li data-date="2026-12-19">Tomorrow Today x Common Notions Book Market</li>
             <li data-date="2026-12-19">Zeke Ultra Show</li>
+            <li data-date="2026-12-26" data-desc="A soundscape you can physically traverse, an experimental sonic experience that has never before been done in Philadelphia. 2 sound systems, 2 DJs at all times, 1 room. Location: 25 minutes outside the center of the city.">Vegetative State</li>
             <li data-date="2027-01-02">Against the Grain x</li>
             <li data-date="2027-01-22">Sensus Launch Party</li>
             <li data-date="2027-01-24">Curve – Closing Ceremony</li>
@@ -660,7 +655,7 @@
         </div>
         <div>
           <h3 class="eyebrow">Contact</h3>
-          <p><a href="mailto:hello@umbriaarts.com">hello@umbriaarts.com</a></p>
+          <p><a href="mailto:kwan@umbriaarts.com">kwan@umbriaarts.com</a></p>
           <p><a href="#space" data-go="space">Book the space</a></p>
         </div>
         <div>
@@ -731,7 +726,7 @@
         </div>
       </div>
 
-      <p class="site-footer__mark" aria-hidden="true"><span>U</span></p>
+      <p class="site-footer__mark"><img src="images/logo.png" width="56" height="51" alt="Umbria Arts"></p>
       <p class="site-footer__base"><span>© 2027 Umbria Arts</span><span>An art space inside a reclaimed wood lumberyard</span><button class="bw-dot" type="button" data-bw aria-pressed="false" aria-label="Black and white" title="Black and white"></button></p>
     </footer>
   </template>

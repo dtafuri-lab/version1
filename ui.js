@@ -30,6 +30,7 @@
       if (el.matches("[data-toggle]")) el.setAttribute("aria-controls", id);
       else el.id = id;
     });
+    copy.querySelector(`.footer-nav [data-go="${page.dataset.page}"]`)?.setAttribute("aria-current", "page");
     page.append(copy);
   });
 
@@ -90,6 +91,7 @@
     const events = [...calendar.querySelectorAll(".calendar__source li")].map((li) => ({
       title: li.textContent.trim(),
       date: parse(li.dataset.date),
+      desc: li.dataset.desc,
     }));
     const upcoming = events.filter((e) => e.date >= today).sort((a, b) => a.date - b.date);
     const past = events.filter((e) => e.date < today).sort((a, b) => b.date - a.date);
@@ -121,6 +123,10 @@
         if (!isUpcoming) meta.textContent = fmt(ev.date, { month: "short", year: "numeric" });
         else if (n === 0) meta.textContent = `Next · ${relative(ev.date)}`;
         else meta.remove();
+        if (ev.desc) {
+          const desc = Object.assign(document.createElement("p"), { className: "cal-item__desc", textContent: ev.desc });
+          li.querySelector(".cal-item__title").after(desc);
+        }
         const more = Object.assign(document.createElement("a"), {
           className: "cal-item__add",
           href: calendar.dataset.instagram,
@@ -192,8 +198,8 @@
     setTimeout(() => e.target.querySelectorAll('input[type="range"]').forEach(syncRange));
   });
 
-  // --- Home: every cell always holds a photo; on each new word all cells cut together ---
-  // to that word's photos while the chain lights up the word.
+  // --- Home: one photo at a time; on each new word it cuts to a photo from that word's
+  // category while the chain lights up the word.
 
   // Photos come from Photography/<Category>, copied to images/sm/home/<category>-NN.jpg.
   // UMBRIA has none of its own, so it shows a mix of every category.
@@ -209,8 +215,8 @@
     const order = WORDS.map(({ word }) => word.toLowerCase());
     const liveWords = WORDS.flatMap(({ soon }, k) => (soon ? [] : [k]));
     const src = (photo) => `images/sm/${photo}.jpg`;
-    // Grid cells are placed in styles.css (.flicker__slot:nth-child)
-    const slots = Array.from({ length: 7 }, () => {
+    // A single cell: one photo at a time, cycling through the categories with the chain
+    const slots = Array.from({ length: 1 }, () => {
       const slot = document.createElement("div");
       slot.className = "media flicker__slot";
       flicker.append(slot);
@@ -307,11 +313,6 @@
     frame.addEventListener("wordchange", () => (onHome() ? start() : stop()));
     document.addEventListener("visibilitychange", () => (document.hidden || !onHome() ? stop() : start()));
     if (onHome()) start();
-
-    flicker.addEventListener("click", (e) => {
-      const slot = e.target.closest(".flicker__slot");
-      if (slot?.dataset.word) go(order.indexOf(slot.dataset.word), 1, true);
-    });
   }
 
   // --- Detail rows: clicking a card opens its <template> as a full-width row under it ---
