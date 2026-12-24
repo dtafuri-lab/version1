@@ -6,14 +6,14 @@
   --frame: #dccaa9;
   --chain: var(--ink);
   --ink: #6b4129;
-  --ink-active: #2b1a10;
+  --ink-active: var(--ink);
   --accent: var(--ink-active);
   --ink-hover: var(--accent);
   --paper: #dccaa9;
   --night: #2e1e14;
   --page: var(--paper);
-  --cream: #2b1a10;
-  --cream-dim: rgba(43, 26, 16, 0.66);
+  --cream: var(--ink);
+  --cream-dim: var(--ink);
   --line: rgba(43, 26, 16, 0.16);
   --surface: rgba(43, 26, 16, 0.05);
   --placeholder: #cdb995;
@@ -22,7 +22,7 @@
   --error: #a3330f;
   --error-on-light: #a3330f;
   --error-on-dark: #f0a07a;
-  /* Type: small and even. Display for titles, mono for reading, labels and meta, Barlow for names and inputs */
+  /* Type: one mono typeface, small and even */
   --fs-mono: 14px; /* one size for all typewriter (mono) text */
   --fs-label: 12px;
   --fs-meta: 14px;
@@ -33,9 +33,12 @@
   --band: 84px;
   --ease: cubic-bezier(0.65, 0, 0.25, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --font-display: "Arial Black", "Archivo Black", sans-serif;
-  --font-text: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  /* One typeface everywhere: the typewriter mono, regular weight */
   --font-mono: "Azeret Mono", ui-monospace, monospace;
+  --font-display: var(--font-mono);
+  --font-text: var(--font-mono);
+  /* The word chain (menu bar) is the one exception */
+  --font-chain: "Arial Black", "Archivo Black", Arial, sans-serif;
 }
 
 *,
@@ -66,6 +69,10 @@ body {
   overflow: hidden;
 }
 
+:is(h1, h2, h3, h4, h5, h6, strong, b, th, dt) {
+  font-weight: 400;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -86,7 +93,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  font-family: var(--font-display);
+  font-family: var(--font-chain);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
@@ -202,7 +209,7 @@ body {
 
 :where(.page) h4 {
   font-size: 1em;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .page a {
@@ -442,7 +449,6 @@ figcaption strong {
   font-size: var(--fs-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  opacity: 0.75;
 }
 
 .field input,
@@ -483,7 +489,7 @@ figcaption strong {
 
 .field__error {
   font-size: var(--fs-meta);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--error);
 }
 
@@ -598,12 +604,10 @@ figcaption strong {
   font-size: var(--fs-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  opacity: 0.75;
 }
 
 .addons__note {
   font-size: var(--fs-meta);
-  opacity: 0.75;
 }
 
 .addons__list {
@@ -630,7 +634,6 @@ figcaption strong {
 }
 
 .addon__price {
-  opacity: 0.7;
 }
 
 .addon input {
@@ -662,7 +665,6 @@ figcaption strong {
   font-size: var(--fs-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  opacity: 0.6;
 }
 
 .form__actions {
@@ -676,7 +678,7 @@ figcaption strong {
 .form__status {
   max-width: 36ch;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .form__status:empty {
@@ -772,7 +774,7 @@ figcaption strong {
   font-size: var(--fs-mono);
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: #6e5240;
+  color: var(--ink);
   transform: rotate(-32deg);
   pointer-events: none;
 }
@@ -834,7 +836,7 @@ figcaption strong {
   gap: 1em;
   margin-top: 0.8em;
   font-size: var(--fs-body);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -932,7 +934,7 @@ figcaption strong {
 
 .detail__price {
   font-size: var(--fs-body);
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink);
 }
 
@@ -947,7 +949,7 @@ figcaption strong {
 }
 
 .specs dt {
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink);
 }
 
@@ -1108,7 +1110,6 @@ figcaption strong {
   max-width: 48ch;
   font-size: var(--fs-mono);
   line-height: 1.7;
-  opacity: 0.8;
 }
 
 .book .btn {
@@ -1418,7 +1419,6 @@ figcaption strong {
   margin-top: 0.4rem;
   max-width: 52ch;
   line-height: 1.45;
-  opacity: 0.8;
 }
 
 .cal-item.is-next .cal-item__meta::before {
@@ -1627,7 +1627,6 @@ figcaption strong {
 .site-footer .eyebrow {
   margin-bottom: 0.9rem;
   color: inherit;
-  opacity: 0.6;
 }
 
 .page .site-footer a {
@@ -1745,10 +1744,9 @@ figcaption strong {
   display: inline-flex;
   align-items: center;
   min-height: 30px;
-  opacity: 0.6;
 }
 
-/* Current page and hover: full strength, no motion */
+/* Current page and hover: underlined, no motion */
 .page .site-footer .footer-nav a {
   transition: none;
 }
