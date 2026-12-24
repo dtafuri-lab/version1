@@ -800,8 +800,6 @@ figcaption strong {
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 1.2rem clamp(20px, 3cqi, 48px);
   padding: 0.9rem 0 clamp(28px, 4cqi, 56px);
-  border-top: 1px solid var(--ink);
-  border-bottom: 1px solid var(--line);
 }
 
 .detail__close {
@@ -865,7 +863,6 @@ figcaption strong {
 
 .detail__body .prose {
   padding-top: 1rem;
-  border-top: 1px solid var(--line);
 }
 
 /* Add to cart: options, a quantity stepper, then the button */
@@ -875,7 +872,6 @@ figcaption strong {
   width: 100%;
   max-width: 420px;
   padding-top: 1rem;
-  border-top: 1px solid var(--line);
 }
 
 .buy__options {
@@ -924,15 +920,16 @@ figcaption strong {
 .qty__step {
   width: 36px;
   height: 36px;
-  border: 1px solid var(--line);
+  border: 0;
   background: none;
   color: inherit;
   font: inherit;
+  font-size: 18px;
   cursor: pointer;
 }
 
 .qty__step:hover {
-  border-color: var(--ink);
+  opacity: 0.6;
 }
 
 .qty__step:disabled {
@@ -972,6 +969,10 @@ figcaption strong {
   padding-top: 1rem;
   border-top: 1px solid var(--line);
   font-size: var(--fs-mono);
+}
+
+.detail .specs {
+  border-top: 0;
 }
 
 .specs dt {
@@ -1355,7 +1356,6 @@ figcaption strong {
   justify-content: space-between;
   align-items: baseline;
   padding-bottom: 0.9rem;
-  border-bottom: 1px solid var(--ink);
 }
 
 .cart__head h3 {
@@ -1373,7 +1373,6 @@ figcaption strong {
   gap: 1rem;
   align-items: start;
   padding: 1rem 0;
-  border-bottom: 1px solid var(--line);
 }
 
 .cart__line .media {
@@ -1398,7 +1397,6 @@ figcaption strong {
   gap: 0.8rem;
   margin-top: auto;
   padding-top: 1rem;
-  border-top: 1px solid var(--ink);
 }
 
 .cart__row {
