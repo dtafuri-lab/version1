@@ -33,8 +33,10 @@ const live = (k) => !WORDS[k].soon;
 const opens = (i) => letters[i].words.filter(live).pop();
 
 const mod = (a, n) => ((a % n) + n) % n;
-// Firm ease-out: quick start, settles without a long drift.
-const ease = (t) => 1 - Math.pow(1 - t, 3);
+// Glide (taps, clicks, keys): starts softly and settles slowly, so the eye can follow the chain.
+const glide = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+// Settle (after a swipe): carries on at the finger's speed, then slows to a stop.
+const settle = (t) => 1 - Math.pow(1 - t, 3);
 
 // Shared letters belong to both neighbouring words.
 const letters = [];
@@ -146,13 +148,18 @@ function render() {
 }
 
 function paint() {
-  // Only one word is ever lit: hover wins, then the home slideshow's word, then the current page.
+  // The current page's word is always lit. A word being pointed at or swiped to (otherwise the
+  // home slideshow's word) is lit a step lighter, so it never reads as the current page.
   // A word lights up with the not-yet-open word after it, so UMBRIA reads as UMBRIARTS.
   const lights = (k) => (WORDS[k + 1]?.soon ? [k, k + 1] : [k]);
-  const lit = hover ? { cls: "is-hover", k: hover.flatMap(lights) } : flash !== null ? { cls: "is-flash", k: lights(flash) } : { cls: "is-active", k: lights(active) };
+  const lit = {
+    "is-active": lights(active),
+    "is-hover": hover ? hover.flatMap(lights) : [],
+    "is-flash": !hover && flash !== null ? lights(flash) : [],
+  };
   for (const { g, i } of nodes) {
     const { words } = letters[i];
-    for (const cls of ["is-active", "is-flash", "is-hover"]) g.classList.toggle(cls, cls === lit.cls && words.some((k) => lit.k.includes(k)));
+    for (const cls in lit) g.classList.toggle(cls, words.some((k) => lit[cls].includes(k)));
   }
   nav.querySelectorAll("button").forEach((b) => b.setAttribute("aria-current", Number(b.dataset.k) === active));
 }
@@ -196,14 +203,40 @@ function target(k, dir) {
   return base + turns * cycle;
 }
 
-function select(k, dir) {
-  tweenTo(target(k, dir));
+// The live word nearest to chain position p, and the position that puts it at the start.
+function nearest(p) {
+  let best = null;
+  WORDS.forEach((_, k) => {
+    if (!live(k)) return;
+    const base = left[wordStart[k]] - PAD;
+    const to = base + Math.round((p - base) / cycle) * cycle;
+    if (!best || Math.abs(to - p) < Math.abs(best.to - p)) best = { k, to };
+  });
+  return best;
+}
+
+// The first live word strictly past chain position p in direction dir.
+function beyond(p, dir) {
+  let best = null;
+  WORDS.forEach((_, k) => {
+    if (!live(k)) return;
+    const base = left[wordStart[k]] - PAD;
+    const n = (p - base) / cycle;
+    const to = base + (dir > 0 ? Math.floor(n + 1e-4) + 1 : Math.ceil(n - 1e-4) - 1) * cycle;
+    if (!best || Math.abs(to - p) < Math.abs(best.to - p)) best = { k, to };
+  });
+  return best;
+}
+
+// to: where the chain stops (defaults to word k in direction dir); v: its speed now, in em/ms.
+function select(k, dir, to = target(k, dir), v = 0) {
+  tweenTo(to, v);
   setActive(k);
 }
 
 // Like select(), but also records the word in the URL (#shop, #events, ...).
-function go(k, dir, push) {
-  select(k, dir);
+function go(k, dir, push, to, v) {
+  select(k, dir, to, v);
   const url = k === 0 ? location.pathname + location.search : `#${slug(k)}`;
   history[push ? "pushState" : "replaceState"](null, "", url);
 }
@@ -213,18 +246,18 @@ function fromHash() {
 }
 
 function snap() {
-  let best = 0;
-  WORDS.forEach((_, k) => {
-    if (live(k) && Math.abs(target(k, 0) - pos) < Math.abs(target(best, 0) - pos)) best = k;
-  });
-  go(best, 0, false);
+  const { k, to } = nearest(pos);
+  setHover(null);
+  go(k, 0, false, to);
 }
 
-function tweenTo(to) {
+function tweenTo(to, v = 0) {
   const dist = Math.abs(to - pos);
   if (dist < 1e-4) return;
-  const dur = reduceMotion.matches ? 0 : Math.min(1300, 380 + dist * 30);
-  tween = { from: pos, to, t0: performance.now(), dur };
+  // Already moving that way (a swipe): keep its speed and slow down. Otherwise glide from rest.
+  const carry = v * (to - pos) > 0;
+  const dur = reduceMotion.matches ? 0 : carry ? Math.min(1200, Math.max(350, (3 * dist) / Math.abs(v))) : Math.min(1400, 600 + dist * 30);
+  tween = { from: pos, to, t0: performance.now(), dur, ease: carry ? settle : glide };
   requestRender();
 }
 
@@ -236,7 +269,7 @@ function step(now) {
   raf = 0;
   if (tween) {
     const t = tween.dur ? Math.min(1, (now - tween.t0) / tween.dur) : 1;
-    pos = tween.from + (tween.to - tween.from) * ease(t);
+    pos = tween.from + (tween.to - tween.from) * tween.ease(t);
     if (t < 1) requestRender();
     else tween = null;
   }
@@ -288,6 +321,7 @@ frame.addEventListener(
     tween = null;
     const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     pos += (e.deltaMode === 1 ? d * 16 : d) / F;
+    setHover([nearest(pos).k]);
     requestRender();
     clearTimeout(snapTimer);
     snapTimer = setTimeout(snap, 180);
@@ -295,11 +329,23 @@ frame.addEventListener(
   { passive: false }
 );
 
+// Swiping drags the chain under the finger, lighting the word it will land on. Letting go
+// carries on at the swipe's speed, always at least one word along, so it never springs back.
+const SLOP = 8; // px a finger can wobble before a tap becomes a swipe
+
+function landing({ from, v }) {
+  const pick = nearest(pos + v * 300);
+  const travelled = pos - from;
+  if (Math.abs(pick.to - from) > 1e-3 || (Math.abs(travelled) < 0.3 && Math.abs(v) < 0.004)) return pick;
+  return beyond(from, Math.sign(v) || Math.sign(travelled));
+}
+
 let touch = null;
 frame.addEventListener(
   "touchstart",
   (e) => {
-    touch = e.target.closest(".page:not(.page--home)") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY, moved: false };
+    const { clientX: x, clientY: y } = e.touches[0];
+    touch = e.target.closest(".page:not(.page--home)") ? null : { x, y, x0: x, y0: y, t: e.timeStamp, from: pos, v: 0, moved: false };
   },
   { passive: true }
 );
@@ -309,17 +355,29 @@ frame.addEventListener(
     if (!touch) return;
     e.preventDefault();
     const { clientX: x, clientY: y } = e.touches[0];
+    if (!touch.moved && Math.hypot(x - touch.x0, y - touch.y0) < SLOP) return;
+    const d = -(x - touch.x + (y - touch.y)) / F;
     tween = null;
-    pos -= (x - touch.x + (y - touch.y)) / F;
-    touch = { x, y, moved: true };
+    pos += d;
+    touch.v = 0.8 * (d / Math.max(1, e.timeStamp - touch.t)) + 0.2 * touch.v;
+    Object.assign(touch, { x, y, t: e.timeStamp, moved: true });
+    setHover([landing(touch).k]);
     requestRender();
   },
   { passive: false }
 );
-frame.addEventListener("touchend", () => {
-  if (touch?.moved) snap();
+function endTouch(e) {
+  if (touch?.moved) {
+    // A finger that stopped before lifting has no speed left
+    const v = e.timeStamp - touch.t > 120 ? 0 : touch.v;
+    const { k, to } = landing({ from: touch.from, v });
+    setHover(null);
+    go(k, 0, false, to, v);
+  }
   touch = null;
-});
+}
+frame.addEventListener("touchend", endTouch);
+frame.addEventListener("touchcancel", endTouch);
 
 addEventListener("keydown", (e) => {
   if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;

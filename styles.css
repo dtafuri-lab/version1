@@ -4,8 +4,12 @@
   /* Palette: tan kraft-paper ground, walnut type, and a dark chocolate footer.
      Live or pointed-at = the darkest tone */
   --frame: #dccaa9;
-  --chain: var(--ink);
   --ink: #6b4129;
+  /* Word chain: the current section in full walnut, the rest faded into the paper,
+     and a word being pointed at (or shown by the home slideshow) in between */
+  --chain: #b39a7e;
+  --chain-lit: #8b674d;
+  --chain-current: var(--ink);
   --ink-active: var(--ink);
   --accent: var(--ink-active);
   --ink-hover: var(--accent);
@@ -117,18 +121,21 @@ body {
 
 .ch text {
   fill: var(--chain);
-}
-
-.ch.is-active text {
-  fill: var(--accent);
+  transition: fill 0.6s ease;
 }
 
 .ch.is-flash text {
-  fill: var(--ink-hover);
+  fill: var(--chain-lit);
 }
 
+/* Pointing or dragging answers at once; letting go fades back */
 .ch.is-hover text {
-  fill: var(--ink-hover);
+  fill: var(--chain-lit);
+  transition-duration: 0s;
+}
+
+.ch.is-active text {
+  fill: var(--chain-current);
 }
 
 /* ---------- Stage: the area inside the word bands ---------- */
@@ -1976,6 +1983,10 @@ figcaption strong {
   .expander,
   .expander.is-open,
   .expander__inner > * {
+    transition: none;
+  }
+
+  .ch text {
     transition: none;
   }
 
