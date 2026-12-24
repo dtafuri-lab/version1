@@ -8,24 +8,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Azeret+Mono:wght@400&display=swap">
-  <link rel="stylesheet" href="styles.css?v=8">
-  <!-- Missing photos: hide the broken image, keep the title in the tile and mark it MISSING -->
+  <link rel="stylesheet" href="styles.css?v=10">
+  <!-- Missing photos: hide the broken image and leave its tile as an empty square -->
   <script>
     addEventListener("error", (e) => {
       const img = e.target;
       if (img.tagName !== "IMG" || img.closest(".flicker")) return;
       img.hidden = true;
-      const tile = img.closest(".media");
-      if (!tile) return;
-      const titles = ".card__title, .detail__title, .exhibition__title, .event__title, figcaption strong";
-      let scope = tile;
-      while (scope && !scope.querySelector(titles)) scope = scope.parentElement?.closest("li, figure, .detail, dialog");
-      tile.dataset.title = scope?.querySelector(titles)?.textContent.trim() ?? "";
-      tile.classList.add("is-missing");
+      img.closest(".media")?.classList.add("is-missing");
     }, true);
   </script>
-  <script src="script.js?v=8" defer></script>
-  <script src="ui.js?v=8" defer></script>
+  <script src="script.js?v=10" defer></script>
+  <script src="ui.js?v=10" defer></script>
 </head>
 <body>
   <main class="frame" id="frame">
@@ -70,85 +64,84 @@
 
         <ol class="exhibitions">
           <li class="exhibition">
-            <button class="exhibition__head" type="button" data-toggle aria-expanded="false" aria-controls="ex-motion">
-              <span class="media media--landscape media--type exhibition__thumb" aria-hidden="true"><span>Motion</span></span>
-              <span class="exhibition__text">
-                <span class="exhibition__status is-live">On view</span>
-                <span class="exhibition__title">Motion</span>
-                <span class="exhibition__artists">Curve · Nov 21, 2026 – Jan 24, 2027</span>
-              </span>
-<span class="plus" aria-hidden="true"></span>
-            </button>
-            <div class="expander" id="ex-motion">
-              <div class="expander__inner">
-                <div class="exhibition__body">
-                  <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Motion</span></div></div>
-                  <div class="detail__body">
-                    <div class="prose">
-                      <p>A new body of work by artist Curve, featuring 19 paintings exploring movement, gesture, and the evolution of an established visual language.</p>
-                      <p>Rooted in graffiti and extending his practice into contemporary painting, Curve brings a distinct visual sensibility to the showroom, reflecting cultural influence, technical skill, and an openness to experimentation.</p>
-                    </div>
-                  </div>
-                </div>
+            <div class="exhibition__text">
+              <p class="exhibition__meta"><span>01</span><span class="exhibition__status">On view</span></p>
+              <h3 class="exhibition__title">Motion</h3>
+              <p>Curve</p>
+              <p>Nov 21, 2026 – Jan 24, 2027</p>
+              <div class="prose">
+                <p>A new body of work by artist Curve, featuring 19 paintings exploring movement, gesture, and the evolution of an established visual language.</p>
+                <p>Rooted in graffiti and extending his practice into contemporary painting, Curve brings a distinct visual sensibility to the showroom, reflecting cultural influence, technical skill, and an openness to experimentation.</p>
               </div>
             </div>
+            <div class="exhibition__media">
+              <div class="media media--empty" aria-hidden="true"></div>
+            </div>
           </li>
 
           <li class="exhibition">
-            <button class="exhibition__head" type="button" data-toggle aria-expanded="false" aria-controls="ex-inside-out">
-              <span class="media media--landscape exhibition__thumb"><img src="images/sm/inside-out-1.jpg" alt="" loading="lazy"></span>
-              <span class="exhibition__text">
-                <span class="exhibition__title">Sculpture: Inside + Out</span>
-                <span class="exhibition__artists">Mika Taga, Heather Ramsdale, Brian Bazemore · Oct 17 – Nov 19, 2026</span>
-              </span>
-<span class="plus" aria-hidden="true"></span>
-            </button>
-            <div class="expander" id="ex-inside-out">
-              <div class="expander__inner">
-                <div class="exhibition__body">
-                  <div class="detail__gallery">
-                    <figure class="media"><img src="images/inside-out-1.jpg" srcset="images/sm/inside-out-1.jpg 800w, images/inside-out-1.jpg 1600w" sizes="(max-width: 800px) 100vw, 45vw" alt="Small sculptures on the gallery wall above a long wooden bench, with tall plinths in the corner" loading="lazy"></figure>
-                    <figure class="media"><img src="images/sm/inside-out-2.jpg" alt="A row of small wall sculptures above a wooden bench" loading="lazy"></figure>
-                    <figure class="media"><img src="images/sm/inside-out-3.jpg" alt="A huge crumpled black paper boulder resting on a small wooden chair" loading="lazy"></figure>
-                    <figure class="media"><img src="images/sm/inside-out-4.jpg" alt="Painted wooden pieces among the lumber outside" loading="lazy"></figure>
-                    <figure class="media"><img src="images/sm/inside-out-5.jpg" alt="Two pale columns standing in the mini forest" loading="lazy"></figure>
-                  </div>
-                  <div class="detail__body">
-                    <div class="prose">
-                      <p>Moving between interior and exterior, this presentation of sculptures provided visceral ways of experiencing the space, its aesthetic sensibilities, and life outside the gate.</p>
-                      <p>Curated as part of Collective Futures project, a citywide arts festival in Philadelphia.</p>
-                    </div>
-                  </div>
-                </div>
+            <div class="exhibition__text">
+              <p class="exhibition__meta"><span>02</span></p>
+              <h3 class="exhibition__title">Sculpture: Inside + Out</h3>
+              <p>Mika Taga, Heather Ramsdale, Brian Bazemore</p>
+              <p>Oct 17 – Nov 19, 2026</p>
+              <div class="prose">
+                <p>Moving between interior and exterior, this presentation of sculptures provided visceral ways of experiencing the space, its aesthetic sensibilities, and life outside the gate.</p>
+                <p>Curated as part of Collective Futures project, a citywide arts festival in Philadelphia.</p>
               </div>
             </div>
-          </li>
-
-          <li class="exhibition">
-            <div class="exhibition__head exhibition__head--static">
-              <span class="media media--landscape media--type exhibition__thumb" aria-hidden="true"><span>Alex Coppola</span></span>
-              <span class="exhibition__text">
-                <span class="exhibition__title">Alex Coppola</span>
-                <span class="exhibition__artists">Sep 1 – Oct 3, 2026</span>
-              </span>
+            <div class="exhibition__media">
+              <figure class="exhibition__fig exhibition__fig--landscape">
+                <span class="media"><img src="images/inside-out-1.jpg" srcset="images/sm/inside-out-1.jpg 800w, images/inside-out-1.jpg 1600w" sizes="(max-width: 800px) 100vw, 60vw" width="1600" height="1066" alt="Small sculptures on the gallery wall above a long wooden bench, with tall plinths in the corner" loading="lazy"></span>
+                <figcaption>02.1</figcaption>
+              </figure>
+              <figure class="exhibition__fig exhibition__fig--landscape">
+                <span class="media"><img src="images/inside-out-2.jpg" srcset="images/sm/inside-out-2.jpg 800w, images/inside-out-2.jpg 1600w" sizes="(max-width: 800px) 100vw, 60vw" width="1600" height="1066" alt="A row of small wall sculptures above a wooden bench" loading="lazy"></span>
+                <figcaption>02.2</figcaption>
+              </figure>
+              <figure class="exhibition__fig exhibition__fig--portrait">
+                <span class="media"><img src="images/inside-out-3.jpg" srcset="images/sm/inside-out-3.jpg 800w, images/inside-out-3.jpg 1600w" sizes="(max-width: 800px) 100vw, 60vw" width="1066" height="1600" alt="A huge crumpled black paper boulder resting on a small wooden chair" loading="lazy"></span>
+                <figcaption>02.3</figcaption>
+              </figure>
+              <figure class="exhibition__fig exhibition__fig--portrait">
+                <span class="media"><img src="images/inside-out-5.jpg" srcset="images/sm/inside-out-5.jpg 800w, images/inside-out-5.jpg 1600w" sizes="(max-width: 800px) 100vw, 60vw" width="1066" height="1600" alt="Two pale columns standing in the mini forest" loading="lazy"></span>
+                <figcaption>02.4</figcaption>
+              </figure>
+              <figure class="exhibition__fig exhibition__fig--landscape">
+                <span class="media"><img src="images/inside-out-4.jpg" srcset="images/sm/inside-out-4.jpg 800w, images/inside-out-4.jpg 1600w" sizes="(max-width: 800px) 100vw, 60vw" width="1600" height="1066" alt="Painted wooden pieces among the lumber outside" loading="lazy"></span>
+                <figcaption>02.5</figcaption>
+              </figure>
             </div>
           </li>
 
           <li class="exhibition">
-            <div class="exhibition__head exhibition__head--static">
-              <span class="media media--landscape media--type exhibition__thumb" aria-hidden="true"><span>East Otis</span></span>
-              <span class="exhibition__text">
-                <span class="exhibition__title">East Otis</span>
-              </span>
+            <div class="exhibition__text">
+              <p class="exhibition__meta"><span>03</span></p>
+              <h3 class="exhibition__title">Alex Coppola</h3>
+              <p>Sep 1 – Oct 3, 2026</p>
+            </div>
+            <div class="exhibition__media">
+              <div class="media media--empty" aria-hidden="true"></div>
             </div>
           </li>
 
           <li class="exhibition">
-            <div class="exhibition__head exhibition__head--static">
-              <span class="media media--landscape media--type exhibition__thumb" aria-hidden="true"><span>Julia Policastro</span></span>
-              <span class="exhibition__text">
-                <span class="exhibition__title">Julia Policastro</span>
-              </span>
+            <div class="exhibition__text">
+              <p class="exhibition__meta"><span>04</span></p>
+              <h3 class="exhibition__title">East Otis</h3>
+            </div>
+            <div class="exhibition__media">
+              <div class="media media--empty" aria-hidden="true"></div>
+            </div>
+          </li>
+
+          <li class="exhibition">
+            <div class="exhibition__text">
+              <p class="exhibition__meta"><span>05</span></p>
+              <h3 class="exhibition__title">Julia Policastro</h3>
+            </div>
+            <div class="exhibition__media">
+              <div class="media media--empty" aria-hidden="true"></div>
             </div>
           </li>
         </ol>
@@ -229,7 +222,7 @@
           <div class="book__head">
             <h3 class="book__title" id="book-title">Book the space</h3>
             <p class="book__text">For event inquiries, availability, and rental information, get in touch!</p>
-            <button class="btn btn--dark" type="button" data-toggle aria-expanded="false" aria-controls="booking">Start A Booking Inquiry <span class="plus" aria-hidden="true"></span></button>
+            <button class="btn btn--dark" type="button" data-toggle aria-expanded="false" aria-controls="booking">Start a booking inquiry <span class="plus" aria-hidden="true"></span></button>
           </div>
           <div class="expander" id="booking">
             <div class="expander__inner">
@@ -275,7 +268,7 @@
                   <p class="addons__note">Host provided services, items or options. Available at checkout.</p>
                   <ul class="addons__list">
                     <li class="addon">
-                      <label for="addon-dj">Disc Jockey <span class="addon__price">$150.00 /hr</span></label>
+                      <label for="addon-dj">Disc jockey <span class="addon__price">$150.00 /hr</span></label>
                       <input id="addon-dj" name="addon_dj_hours" type="number" min="0" max="24" step="1" value="0" inputmode="numeric" aria-describedby="addon-dj-unit">
                       <span class="addon__unit" id="addon-dj-unit">hrs</span>
                     </li>
@@ -285,17 +278,17 @@
                       <span class="addon__unit" id="addon-chairs-unit">qty</span>
                     </li>
                     <li class="addon">
-                      <label for="addon-dj-table">DJ Table <span class="addon__price">$40.00 /item</span></label>
+                      <label for="addon-dj-table">DJ table <span class="addon__price">$40.00 /item</span></label>
                       <input id="addon-dj-table" name="addon_dj_table" type="number" min="0" max="10" step="1" value="0" inputmode="numeric" aria-describedby="addon-dj-table-unit">
                       <span class="addon__unit" id="addon-dj-table-unit">qty</span>
                     </li>
                     <li class="addon">
-                      <label for="addon-folding-tables">Folding Tables <span class="addon__price">$10.00 /item</span></label>
+                      <label for="addon-folding-tables">Folding tables <span class="addon__price">$10.00 /item</span></label>
                       <input id="addon-folding-tables" name="addon_folding_tables" type="number" min="0" max="50" step="1" value="0" inputmode="numeric" aria-describedby="addon-folding-tables-unit">
                       <span class="addon__unit" id="addon-folding-tables-unit">qty</span>
                     </li>
                     <li class="addon">
-                      <label for="addon-long-table">Long Table <span class="addon__price">Price on request</span></label>
+                      <label for="addon-long-table">Long table <span class="addon__price">Price on request</span></label>
                       <input id="addon-long-table" name="addon_long_table" type="number" min="0" max="10" step="1" value="0" inputmode="numeric" aria-describedby="addon-long-table-unit">
                       <span class="addon__unit" id="addon-long-table-unit">qty</span>
                     </li>
@@ -334,19 +327,19 @@
               <button class="shop__filter" type="button" data-filter="room" aria-pressed="false">Room</button>
               <button class="shop__filter" type="button" data-filter="mind" aria-pressed="false">Mind</button>
             </div>
-            <p class="shop__count" aria-live="polite"><span data-count>14</span> pieces</p>
+            <p class="shop__count"><span aria-live="polite"><span data-count>14</span> pieces</span><button class="shop__cart" type="button" data-cart-open>Cart (<span data-cart-count>0</span>)</button></p>
           </div>
 
           <ul class="xgrid products">
-            <!-- Products without a photo yet show their name on a type tile; swap in a photo the way the Pink candle does -->
+            <!-- Products without a photo yet show an empty tile; swap in a photo the way the Pink candle does -->
             <li class="xgrid__item" data-category="body">
               <button class="card" type="button" aria-expanded="false">
-                <span class="media media--portrait media--type" aria-hidden="true"><span>Pumice Soap</span></span>
+                <span class="media media--portrait media--empty" aria-hidden="true"></span>
                 <span class="card__meta"><span class="card__title">Pumice Soap</span><span class="card__aside">$12.00</span></span>
                 <span class="card__sub">Body · LRL LA</span>
               </button>
               <template>
-                <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Pumice Soap</span></div></div>
+                <div class="detail__gallery detail__gallery--single"><div class="media media--empty" aria-hidden="true"></div></div>
                 <div class="detail__body">
                   <p class="eyebrow">Body · LRL LA</p>
                   <h3 class="detail__title">Pumice Soap</h3>
@@ -357,12 +350,12 @@
             </li>
             <li class="xgrid__item" data-category="mind">
               <button class="card" type="button" aria-expanded="false">
-                <span class="media media--portrait media--type" aria-hidden="true"><span>CHAT Zine</span></span>
+                <span class="media media--portrait media--empty" aria-hidden="true"></span>
                 <span class="card__meta"><span class="card__title">CHAT Zine</span><span class="card__aside">$27.00</span></span>
                 <span class="card__sub">Mind</span>
               </button>
               <template>
-                <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>CHAT Zine</span></div></div>
+                <div class="detail__gallery detail__gallery--single"><div class="media media--empty" aria-hidden="true"></div></div>
                 <div class="detail__body">
                   <p class="eyebrow">Mind</p>
                   <h3 class="detail__title">CHAT Zine</h3>
@@ -373,12 +366,12 @@
             </li>
             <li class="xgrid__item" data-category="room">
               <button class="card" type="button" aria-expanded="false">
-                <span class="media media--portrait media--type" aria-hidden="true"><span>Lamp</span></span>
+                <span class="media media--portrait media--empty" aria-hidden="true"></span>
                 <span class="card__meta"><span class="card__title">Lamp</span><span class="card__aside">$350.00</span></span>
                 <span class="card__sub">Room</span>
               </button>
               <template>
-                <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Lamp</span></div></div>
+                <div class="detail__gallery detail__gallery--single"><div class="media media--empty" aria-hidden="true"></div></div>
                 <div class="detail__body">
                   <p class="eyebrow">Room</p>
                   <h3 class="detail__title">Lamp</h3>
@@ -389,12 +382,12 @@
             </li>
             <li class="xgrid__item" data-category="body">
               <button class="card" type="button" aria-expanded="false">
-                <span class="media media--portrait media--type" aria-hidden="true"><span>Yay for Earth Toner</span></span>
+                <span class="media media--portrait media--empty" aria-hidden="true"></span>
                 <span class="card__meta"><span class="card__title">Yay for Earth Toner</span><span class="card__aside">$42.00</span></span>
                 <span class="card__sub">Body</span>
               </button>
               <template>
-                <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Yay for Earth Toner</span></div></div>
+                <div class="detail__gallery detail__gallery--single"><div class="media media--empty" aria-hidden="true"></div></div>
                 <div class="detail__body">
                   <p class="eyebrow">Body</p>
                   <h3 class="detail__title">Yay for Earth Toner</h3>
@@ -405,12 +398,12 @@
             </li>
             <li class="xgrid__item" data-category="room">
               <button class="card" type="button" aria-expanded="false">
-                <span class="media media--portrait media--type" aria-hidden="true"><span>Vase</span></span>
+                <span class="media media--portrait media--empty" aria-hidden="true"></span>
                 <span class="card__meta"><span class="card__title">Vase</span><span class="card__aside">$1,000.00</span></span>
                 <span class="card__sub">Room · Eva Conrad</span>
               </button>
               <template>
-                <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Vase</span></div></div>
+                <div class="detail__gallery detail__gallery--single"><div class="media media--empty" aria-hidden="true"></div></div>
                 <div class="detail__body">
                   <p class="eyebrow">Room · Eva Conrad</p>
                   <h3 class="detail__title">Vase</h3>
@@ -421,12 +414,12 @@
             </li>
             <li class="xgrid__item" data-category="mind">
               <button class="card" type="button" aria-expanded="false">
-                <span class="media media--portrait media--type" aria-hidden="true"><span>Clothbound Blank Notebook, Sand</span></span>
+                <span class="media media--portrait media--empty" aria-hidden="true"></span>
                 <span class="card__meta"><span class="card__title">Clothbound Blank Notebook, Sand</span><span class="card__aside">$24.00</span></span>
                 <span class="card__sub">Mind · Oima</span>
               </button>
               <template>
-                <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Clothbound Blank Notebook, Sand</span></div></div>
+                <div class="detail__gallery detail__gallery--single"><div class="media media--empty" aria-hidden="true"></div></div>
                 <div class="detail__body">
                   <p class="eyebrow">Mind · Oima</p>
                   <h3 class="detail__title">Clothbound Blank Notebook, Sand</h3>
@@ -437,12 +430,12 @@
             </li>
             <li class="xgrid__item" data-category="mind">
               <button class="card" type="button" aria-expanded="false">
-                <span class="media media--portrait media--type" aria-hidden="true"><span>Ritual Notebook, Brown</span></span>
+                <span class="media media--portrait media--empty" aria-hidden="true"></span>
                 <span class="card__meta"><span class="card__title">Ritual Notebook, Brown</span><span class="card__aside">$26.00</span></span>
                 <span class="card__sub">Mind · Oima</span>
               </button>
               <template>
-                <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Ritual Notebook, Brown</span></div></div>
+                <div class="detail__gallery detail__gallery--single"><div class="media media--empty" aria-hidden="true"></div></div>
                 <div class="detail__body">
                   <p class="eyebrow">Mind · Oima</p>
                   <h3 class="detail__title">Ritual Notebook, Brown</h3>
@@ -453,12 +446,12 @@
             </li>
             <li class="xgrid__item" data-category="room">
               <button class="card" type="button" aria-expanded="false">
-                <span class="media media--portrait media--type" aria-hidden="true"><span>Tumbler Glasses</span></span>
+                <span class="media media--portrait media--empty" aria-hidden="true"></span>
                 <span class="card__meta"><span class="card__title">Tumbler Glasses</span><span class="card__aside">$24.00</span></span>
                 <span class="card__sub">Room · Xaquixe</span>
               </button>
               <template>
-                <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Tumbler Glasses</span></div></div>
+                <div class="detail__gallery detail__gallery--single"><div class="media media--empty" aria-hidden="true"></div></div>
                 <div class="detail__body">
                   <p class="eyebrow">Room · Xaquixe</p>
                   <h3 class="detail__title">Tumbler Glasses</h3>
@@ -469,12 +462,12 @@
             </li>
             <li class="xgrid__item" data-category="room">
               <button class="card" type="button" aria-expanded="false">
-                <span class="media media--portrait media--type" aria-hidden="true"><span>Glass Pitcher</span></span>
+                <span class="media media--portrait media--empty" aria-hidden="true"></span>
                 <span class="card__meta"><span class="card__title">Glass Pitcher</span><span class="card__aside">$56.00</span></span>
                 <span class="card__sub">Room · Xaquixe</span>
               </button>
               <template>
-                <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Glass Pitcher</span></div></div>
+                <div class="detail__gallery detail__gallery--single"><div class="media media--empty" aria-hidden="true"></div></div>
                 <div class="detail__body">
                   <p class="eyebrow">Room · Xaquixe</p>
                   <h3 class="detail__title">Glass Pitcher</h3>
@@ -485,12 +478,12 @@
             </li>
             <li class="xgrid__item" data-category="room">
               <button class="card" type="button" aria-expanded="false">
-                <span class="media media--portrait media--type" aria-hidden="true"><span>Bar Blade</span></span>
+                <span class="media media--portrait media--empty" aria-hidden="true"></span>
                 <span class="card__meta"><span class="card__title">Bar Blade</span><span class="card__aside">$20.00</span></span>
                 <span class="card__sub">Room · Manual</span>
               </button>
               <template>
-                <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Bar Blade</span></div></div>
+                <div class="detail__gallery detail__gallery--single"><div class="media media--empty" aria-hidden="true"></div></div>
                 <div class="detail__body">
                   <p class="eyebrow">Room · Manual</p>
                   <h3 class="detail__title">Bar Blade</h3>
@@ -519,12 +512,12 @@
             </li>
             <li class="xgrid__item" data-category="room">
               <button class="card" type="button" aria-expanded="false">
-                <span class="media media--portrait media--type" aria-hidden="true"><span>Fruit Beeswax Candle, Beige</span></span>
+                <span class="media media--portrait media--empty" aria-hidden="true"></span>
                 <span class="card__meta"><span class="card__title">Fruit Beeswax Candle, Beige</span><span class="card__aside">$40.00</span></span>
                 <span class="card__sub">Room · Beeswax</span>
               </button>
               <template>
-                <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Fruit Beeswax Candle, Beige</span></div></div>
+                <div class="detail__gallery detail__gallery--single"><div class="media media--empty" aria-hidden="true"></div></div>
                 <div class="detail__body">
                   <p class="eyebrow">Room · Beeswax</p>
                   <h3 class="detail__title">Fruit Beeswax Candle, Beige</h3>
@@ -535,12 +528,12 @@
             </li>
             <li class="xgrid__item" data-category="room">
               <button class="card" type="button" aria-expanded="false">
-                <span class="media media--portrait media--type" aria-hidden="true"><span>Incense</span></span>
+                <span class="media media--portrait media--empty" aria-hidden="true"></span>
                 <span class="card__meta"><span class="card__title">Incense</span><span class="card__aside">$10.00</span></span>
                 <span class="card__sub">Room · High &amp; Lonely</span>
               </button>
               <template>
-                <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Incense</span></div></div>
+                <div class="detail__gallery detail__gallery--single"><div class="media media--empty" aria-hidden="true"></div></div>
                 <div class="detail__body">
                   <p class="eyebrow">Room · High &amp; Lonely</p>
                   <h3 class="detail__title">Incense</h3>
@@ -551,12 +544,12 @@
             </li>
             <li class="xgrid__item" data-category="room">
               <button class="card" type="button" aria-expanded="false">
-                <span class="media media--portrait media--type" aria-hidden="true"><span>Bubble Table Light</span></span>
+                <span class="media media--portrait media--empty" aria-hidden="true"></span>
                 <span class="card__meta"><span class="card__title">Bubble Table Light</span><span class="card__aside">$185.00</span></span>
                 <span class="card__sub">Room</span>
               </button>
               <template>
-                <div class="detail__gallery detail__gallery--single"><div class="media media--type" aria-hidden="true"><span>Bubble Table Light</span></div></div>
+                <div class="detail__gallery detail__gallery--single"><div class="media media--empty" aria-hidden="true"></div></div>
                 <div class="detail__body">
                   <p class="eyebrow">Room</p>
                   <h3 class="detail__title">Bubble Table Light</h3>
@@ -567,6 +560,24 @@
             </li>
           </ul>
         </div>
+
+        <!-- Shopify cart, filled by ui.js -->
+        <dialog class="cart" aria-labelledby="cart-title">
+          <div class="cart__inner">
+            <div class="cart__head">
+              <h3 id="cart-title">Cart</h3>
+              <button class="text-button" type="button" data-cart-close>Close</button>
+            </div>
+            <p class="cart__empty">Your cart is empty.</p>
+            <ul class="cart__lines"></ul>
+            <div class="cart__foot">
+              <p class="cart__row"><span>Subtotal</span><span data-cart-subtotal></span></p>
+              <p class="cart__note">Shipping and taxes are added at checkout.</p>
+              <a class="btn cart__checkout" href="#" data-cart-checkout>Checkout</a>
+              <p class="cart__status" role="status"></p>
+            </div>
+          </div>
+        </dialog>
       </section>
 
       <!-- ===================== EVENTS ===================== -->

@@ -118,7 +118,7 @@
           href: calendar.dataset.instagram,
           target: "_blank",
           rel: "noopener",
-          textContent: "See More ↗",
+          textContent: "See more ↗",
         });
         more.setAttribute("aria-label", `See more about ${ev.title} on Instagram`);
         li.append(more);
@@ -320,8 +320,8 @@
     panel.className = "detail";
     const close = document.createElement("button");
     close.type = "button";
-    close.className = "detail__close";
-    close.setAttribute("aria-label", "Close details");
+    close.className = "detail__close text-button";
+    close.textContent = "Close";
     close.addEventListener("click", () => {
       const card = detail.card;
       closeDetail();
@@ -405,18 +405,58 @@
       return n;
     };
 
-    const typeTile = (title, cls) => {
-      const tile = el("span", `media ${cls} media--type`);
+    const emptyTile = (tag, cls = "") => {
+      const tile = el(tag, `media media--empty ${cls}`.trim());
       tile.setAttribute("aria-hidden", "true");
-      tile.append(el("span", null, title));
       return tile;
     };
+
+    const image = (src, alt) => Object.assign(document.createElement("img"), { src, alt, loading: "lazy" });
+
+    // Shopify descriptions carry pasted-in styles and metadata: keep only plain text formatting.
+    const KEEP = new Set(["P", "BR", "STRONG", "EM", "B", "I", "UL", "OL", "LI", "A"]);
+    function cleanHtml(html) {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const root = doc.body;
+      root.querySelectorAll("style, script, meta, link, iframe, object, embed, noscript, svg, img, video, audio, form").forEach((n) => n.remove());
+      root.querySelectorAll("div, h1, h2, h3, h4, h5, h6, blockquote").forEach((n) => {
+        if (n.querySelector("p, div, ul, ol, h1, h2, h3, h4, h5, h6, blockquote")) return n.replaceWith(...n.childNodes);
+        const para = doc.createElement("p");
+        para.append(...n.childNodes);
+        n.replaceWith(para);
+      });
+      for (const n of [...root.querySelectorAll("*")]) {
+        if (!KEEP.has(n.tagName)) {
+          n.replaceWith(...n.childNodes);
+          continue;
+        }
+        const href = n.getAttribute("href");
+        for (const attr of [...n.attributes]) n.removeAttribute(attr.name);
+        // Links keep only web and mail addresses
+        if (n.tagName === "A" && /^(https?:|mailto:)/i.test(href ?? "")) {
+          Object.assign(n, { href, target: "_blank", rel: "noopener" });
+        } else if (n.tagName === "A") n.replaceWith(...n.childNodes);
+      }
+      root.querySelectorAll("p, li").forEach((n) => {
+        while (n.lastChild?.nodeName === "BR") n.lastChild.remove();
+        if (!n.textContent.trim()) n.remove();
+      });
+      [...root.childNodes].forEach((n) => {
+        if (n.nodeName === "BR" || (n.nodeType === 3 && !n.textContent.trim())) n.remove();
+      });
+      const frag = document.createDocumentFragment();
+      frag.append(...root.childNodes);
+      return frag;
+    }
 
     function productItem(p) {
       const category = p.collections.nodes.map((c) => CATEGORY[c.handle]).find(Boolean) ?? "";
       const sub = [LABEL[category], p.vendor !== "Umbria Arts" ? p.vendor : ""].filter(Boolean).join(" · ");
-      const price = money(p.priceRange.minVariantPrice);
+      const { minVariantPrice: min, maxVariantPrice: max } = p.priceRange;
+      const price = (min.amount === max.amount ? "" : "From ") + money(min);
       const images = p.images.nodes;
+      const variants = p.variants.nodes;
+      const buyable = variants.filter((v) => v.availableForSale);
 
       const li = el("li", "xgrid__item");
       li.dataset.category = category;
@@ -427,10 +467,10 @@
       let thumb;
       if (images[0]) {
         thumb = el("span", "media media--portrait");
-        thumb.append(Object.assign(document.createElement("img"), { src: images[0].small, alt: "", loading: "lazy" }));
-      } else thumb = typeTile(p.title, "media--portrait");
+        thumb.append(image(images[0].small, ""));
+      } else thumb = emptyTile("span", "media--portrait");
       const meta = el("span", "card__meta");
-      meta.append(el("span", "card__title", p.title), el("span", "card__aside", p.availableForSale ? price : "Sold out"));
+      meta.append(el("span", "card__title", p.title), el("span", "card__aside", buyable.length ? price : "Sold out"));
       card.append(thumb, meta);
       if (sub) card.append(el("span", "card__sub", sub));
 
@@ -440,30 +480,73 @@
       if (images.length) {
         for (const img of images) {
           const fig = el("figure", "media");
-          fig.append(Object.assign(document.createElement("img"), { src: img.large, alt: img.altText || p.title, loading: "lazy" }));
+          fig.append(image(img.large, img.altText || p.title));
           gallery.append(fig);
         }
-      } else {
-        const tile = el("div", "media media--type");
-        tile.setAttribute("aria-hidden", "true");
-        tile.append(el("span", null, p.title));
-        gallery.append(tile);
-      }
+      } else gallery.append(emptyTile("div"));
+
       const body = el("div", "detail__body");
-      if (sub) body.append(el("p", "eyebrow", sub));
+      if (sub) body.append(el("p", "detail__sub", sub));
       body.append(el("h3", "detail__title", p.title), el("p", "detail__price", price));
-      if (p.description) {
+      if (p.descriptionHtml) {
         const prose = el("div", "prose");
-        prose.append(el("p", null, p.description));
-        body.append(prose);
+        prose.append(cleanHtml(p.descriptionHtml));
+        if (prose.textContent.trim()) body.append(prose);
       }
-      const variant = p.variants.nodes[0];
-      if (p.availableForSale && variant) {
-        const buy = el("button", "btn", "Buy ↗");
-        buy.type = "button";
-        buy.dataset.buy = variant.id;
-        body.append(buy);
-      } else body.append(el("p", "detail__price", "Sold out"));
+
+      if (!buyable.length) body.append(el("p", "detail__price", "Sold out"));
+      else {
+        const form = el("form", "buy");
+        if (variants.length > 1) {
+          const options = el("fieldset", "buy__options");
+          options.append(el("legend", null, p.options[0]?.name ?? "Option"));
+          for (const v of variants) {
+            const label = el("label", "buy__option");
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = "variant";
+            input.value = v.id;
+            input.dataset.price = money(v.price);
+            input.disabled = !v.availableForSale;
+            if (v === buyable[0]) input.setAttribute("checked", "");
+            label.append(input, el("span", null, v.availableForSale ? v.title : `${v.title}, sold out`));
+            options.append(label);
+          }
+          form.append(options);
+        } else {
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = "variant";
+          input.value = buyable[0].id;
+          form.append(input);
+        }
+
+        const qty = el("div", "qty");
+        const id = `qty-${p.handle}`;
+        const label = el("label", "qty__label", "Quantity");
+        label.htmlFor = id;
+        const less = el("button", "qty__step", "−");
+        less.type = "button";
+        less.dataset.step = "-1";
+        less.setAttribute("aria-label", "One less");
+        const input = el("input", "qty__input");
+        Object.assign(input, { id, name: "quantity", type: "number", inputMode: "numeric" });
+        input.setAttribute("min", "1");
+        input.setAttribute("max", "99");
+        input.setAttribute("value", "1");
+        const more = el("button", "qty__step", "+");
+        more.type = "button";
+        more.dataset.step = "1";
+        more.setAttribute("aria-label", "One more");
+        qty.append(label, less, input, more);
+
+        const add = el("button", "btn buy__add", "Add to cart");
+        add.type = "submit";
+        const status = el("p", "buy__status");
+        status.setAttribute("role", "status");
+        form.append(qty, add, status);
+        body.append(form);
+      }
       tpl.content.append(gallery, body);
       li.append(card, tpl);
       return li;
@@ -472,11 +555,12 @@
     shopify(`{
       products(first: 100, sortKey: CREATED_AT, reverse: true) {
         nodes {
-          title vendor description availableForSale
-          priceRange { minVariantPrice { amount currencyCode } }
+          handle title vendor descriptionHtml availableForSale
+          priceRange { minVariantPrice { amount currencyCode } maxVariantPrice { amount currencyCode } }
           collections(first: 10) { nodes { handle } }
           images(first: 6) { nodes { altText small: url(transform: { maxWidth: 800 }) large: url(transform: { maxWidth: 1600 }) } }
-          variants(first: 1) { nodes { id } }
+          options(first: 1) { name }
+          variants(first: 50) { nodes { id title availableForSale price { amount currencyCode } } }
         }
       }
     }`)
@@ -490,25 +574,180 @@
       })
       .catch((err) => console.warn("Shopify products could not be loaded:", err));
 
-    // Buy: make a one-item Shopify cart and go straight to its checkout
-    shop.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-buy]");
-      if (!btn) return;
-      btn.disabled = true;
-      btn.textContent = "Opening checkout…";
-      shopify(
-        `mutation ($lines: [CartLineInput!]!) { cartCreate(input: { lines: $lines }) { cart { checkoutUrl } userErrors { message } } }`,
-        { lines: [{ merchandiseId: btn.dataset.buy, quantity: 1 }] }
-      )
-        .then(({ cartCreate }) => {
-          if (!cartCreate.cart) throw new Error(cartCreate.userErrors[0]?.message);
-          location.href = cartCreate.cart.checkoutUrl;
+    // --- Cart: one Shopify cart kept across visits, checked out on Shopify ---
+
+    const CART_KEY = "umbria-cart";
+    const savedCart = {
+      get: () => {
+        try {
+          return localStorage.getItem(CART_KEY);
+        } catch {
+          return null;
+        }
+      },
+      set: (id) => {
+        try {
+          if (id) localStorage.setItem(CART_KEY, id);
+          else localStorage.removeItem(CART_KEY);
+        } catch {}
+      },
+    };
+    const CART = `id checkoutUrl totalQuantity
+      cost { subtotalAmount { amount currencyCode } }
+      lines(first: 100) { nodes { id quantity
+        cost { totalAmount { amount currencyCode } }
+        merchandise { ... on ProductVariant { title product { title } image { altText url(transform: { maxWidth: 240 }) } } } } }`;
+    const dialog = shop.querySelector(".cart");
+    let cart = null;
+
+    function lineItem(line) {
+      const v = line.merchandise;
+      const li = el("li", "cart__line");
+      li.dataset.line = line.id;
+      let thumb;
+      if (v.image) {
+        thumb = el("span", "media");
+        thumb.append(image(v.image.url, ""));
+      } else thumb = emptyTile("span");
+      const info = el("div", "cart__info");
+      info.append(el("p", null, v.product.title));
+      if (v.title !== "Default Title") info.append(el("p", null, v.title));
+      const qty = el("div", "qty");
+      const less = el("button", "qty__step", "−");
+      less.type = "button";
+      less.dataset.lineStep = "-1";
+      less.setAttribute("aria-label", `One less ${v.product.title}`);
+      const more = el("button", "qty__step", "+");
+      more.type = "button";
+      more.dataset.lineStep = "1";
+      more.setAttribute("aria-label", `One more ${v.product.title}`);
+      const n = el("output", "qty__value", line.quantity);
+      n.setAttribute("aria-label", "Quantity");
+      const remove = el("button", "text-button", "Remove");
+      remove.type = "button";
+      remove.dataset.lineRemove = "";
+      qty.append(less, n, more, remove);
+      info.append(qty);
+      li.append(thumb, info, el("p", "cart__price", money(line.cost.totalAmount)));
+      return li;
+    }
+
+    function renderCart() {
+      const lines = cart?.lines.nodes ?? [];
+      shop.querySelectorAll("[data-cart-count]").forEach((n) => (n.textContent = cart?.totalQuantity ?? 0));
+      dialog.querySelector(".cart__empty").hidden = lines.length > 0;
+      dialog.querySelector(".cart__foot").hidden = !lines.length;
+      dialog.querySelector(".cart__lines").replaceChildren(...lines.map(lineItem));
+      if (!cart) return;
+      dialog.querySelector("[data-cart-subtotal]").textContent = money(cart.cost.subtotalAmount);
+      dialog.querySelector("[data-cart-checkout]").href = cart.checkoutUrl;
+    }
+
+    // Resolves to Shopify's warning (e.g. not enough stock), or "" when there is none
+    async function cartMutation(query, variables) {
+      const data = await shopify(`mutation ${query.replace("CART", `cart { ${CART} } userErrors { message } warnings { message }`)}`, variables);
+      const result = Object.values(data)[0];
+      if (result.userErrors?.length) throw new Error(result.userErrors[0].message);
+      cart = result.cart;
+      savedCart.set(cart?.id);
+      renderCart();
+      return result.warnings?.[0]?.message ?? "";
+    }
+
+    const createCart = (lines) =>
+      cartMutation(`($lines: [CartLineInput!]!) { cartCreate(input: { lines: $lines }) { CART } }`, { lines });
+
+    async function addToCart(merchandiseId, quantity) {
+      const lines = [{ merchandiseId, quantity }];
+      if (!cart) return createCart(lines);
+      try {
+        return await cartMutation(`($id: ID!, $lines: [CartLineInput!]!) { cartLinesAdd(cartId: $id, lines: $lines) { CART } }`, { id: cart.id, lines });
+      } catch {
+        // The saved cart may have been checked out or expired: start a new one
+        cart = null;
+        return createCart(lines);
+      }
+    }
+
+    const setLine = (id, quantity) =>
+      quantity > 0
+        ? cartMutation(`($id: ID!, $lines: [CartLineUpdateInput!]!) { cartLinesUpdate(cartId: $id, lines: $lines) { CART } }`, { id: cart.id, lines: [{ id, quantity }] })
+        : cartMutation(`($id: ID!, $ids: [ID!]!) { cartLinesRemove(cartId: $id, lineIds: $ids) { CART } }`, { id: cart.id, ids: [id] });
+
+    const savedId = savedCart.get();
+    if (savedId) {
+      shopify(`query ($id: ID!) { cart(id: $id) { ${CART} } }`, { id: savedId })
+        .then((data) => {
+          cart = data.cart;
+          if (!cart || !cart.totalQuantity) savedCart.set(cart?.id);
+          renderCart();
         })
-        .catch(() => {
-          btn.disabled = false;
-          btn.textContent = "Something went wrong, try again";
-        });
+        .catch(() => renderCart());
+    } else renderCart();
+
+    const openCart = () => {
+      if (!dialog.open) dialog.showModal();
+    };
+
+    shop.addEventListener("click", (e) => {
+      if (e.target.closest("[data-cart-open]")) return openCart();
+      if (e.target.closest("[data-cart-close]") || e.target === dialog) return dialog.close();
+
+      // Quantity steppers in the product detail
+      const step = e.target.closest("[data-step]");
+      if (step) {
+        const input = step.parentElement.querySelector("input");
+        input.value = Math.min(99, Math.max(1, (parseInt(input.value, 10) || 1) + Number(step.dataset.step)));
+        return;
+      }
+
+      // Quantity and remove inside the cart
+      const lineBtn = e.target.closest("[data-line-step], [data-line-remove]");
+      if (lineBtn && cart) {
+        const li = lineBtn.closest("[data-line]");
+        const line = cart.lines.nodes.find((l) => l.id === li.dataset.line);
+        const quantity = lineBtn.matches("[data-line-remove]") ? 0 : line.quantity + Number(lineBtn.dataset.lineStep);
+        const status = dialog.querySelector(".cart__status");
+        li.querySelectorAll("button").forEach((b) => (b.disabled = true));
+        setLine(line.id, quantity)
+          .then((warning) => (status.textContent = warning))
+          .catch(() => {
+            status.textContent = "Something went wrong, try again.";
+            renderCart();
+          });
+      }
     });
+
+    // Choosing a variant shows its price
+    shop.addEventListener("change", (e) => {
+      const option = e.target.closest('.buy input[name="variant"]');
+      if (option) option.closest(".detail__body").querySelector(".detail__price").textContent = option.dataset.price;
+    });
+
+    shop.addEventListener("submit", async (e) => {
+      const form = e.target.closest("form.buy");
+      if (!form) return;
+      e.preventDefault();
+      const add = form.querySelector(".buy__add");
+      const status = form.querySelector(".buy__status");
+      const variant = form.querySelector('[name="variant"]:checked, input[type="hidden"][name="variant"]').value;
+      const quantity = Math.min(99, Math.max(1, parseInt(form.elements.quantity.value, 10) || 1));
+      add.disabled = true;
+      status.textContent = "";
+      try {
+        const warning = await addToCart(variant, quantity);
+        form.elements.quantity.value = 1;
+        status.textContent = warning || `Added ${quantity} to your cart.`;
+        dialog.querySelector(".cart__status").textContent = warning;
+        openCart();
+      } catch {
+        status.textContent = "Something went wrong, try again.";
+      } finally {
+        add.disabled = false;
+      }
+    });
+
+    frame.addEventListener("wordchange", () => dialog.open && dialog.close());
   }
 
   // --- Forms: inline validation, then POST to the form's action if one is set ---
