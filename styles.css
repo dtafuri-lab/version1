@@ -1166,6 +1166,16 @@ figcaption strong {
   }
 }
 
+/* Space uses one type size throughout */
+[data-page="space"] :is(.statement, .trio figcaption strong, .book__title, .eyebrow, h2, h3, p, dt, dd, li) {
+  font-size: var(--fs-mono);
+  line-height: 1.6;
+}
+
+[data-page="space"] .statement {
+  max-width: 48ch;
+}
+
 /* ---------- Shop ---------- */
 
 /* Portrait photo beside the intro line */
